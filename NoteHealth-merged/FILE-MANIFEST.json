@@ -1,0 +1,250 @@
+{
+  "NoteHealth/catalog.py": {
+    "bytes": 10526,
+    "sha256": "2c7c5ed5fdd3a2b33032ed95ccff61f9f67be77cceb7db3e5275c6c304704f9d"
+  },
+  "NoteHealth/viewer.py": {
+    "bytes": 7156,
+    "sha256": "f014580121296dee9dea9c7e4d2daa1ff81db457ba835908140913aca3d8409d"
+  },
+  "NoteHealth/requirements.txt": {
+    "bytes": 134,
+    "sha256": "90c01fb4100061d221fbcb79369a6eb7d0623cd2b4c27c0bc13718cfdd466d3a"
+  },
+  "NoteHealth/Catalog.html": {
+    "bytes": 315869,
+    "sha256": "40a8278180c53f52d50154306980b54a511f3616ee617406d0ba4c7711eb5514"
+  },
+  "NoteHealth/Start.command": {
+    "bytes": 421,
+    "sha256": "7c1a216e75ccfee44a812f8decbc0a1740cff36e2f1c5c664fde34fa22cc8225"
+  },
+  "NoteHealth/history/NoteHealth-hardware.zip": {
+    "bytes": 13012,
+    "sha256": "1b990222090f9e01e0d11bd10ffd0ee000fb2177edc139baf274b1c3e58de16b"
+  },
+  "NoteHealth/wifi.txt": {
+    "bytes": 143,
+    "sha256": "72789ec70f2abe836cdb91793da69397527c708c069d3a6e2b210cdc91b0ae22"
+  },
+  "NoteHealth/history/NoteHealth-WiFi.zip": {
+    "bytes": 902821,
+    "sha256": "c7d1845d8d1abbe21fec8647127cfbbf31f78ccf1cf32764352dd04d1f466d89"
+  },
+  "NoteHealth/history/NoteHealth-270.zip": {
+    "bytes": 877221,
+    "sha256": "ff9add815ac4ff71cb33fcdc17082526e6f5a6bcbf8e2556ea57dd1549918df2"
+  },
+  "NoteHealth/README.md": {
+    "bytes": 16584,
+    "sha256": "2241042d05fcbf258f9a34e6c277393e83b94f9cb83e7fd400e27ff2e8d4805d"
+  },
+  "NoteHealth/Start.cmd": {
+    "bytes": 341,
+    "sha256": "5082a77da659be8953281461f029e1e56f1bdb7ae5f236958bc3be2b5694283b"
+  },
+  "NoteHealth/transfer.py": {
+    "bytes": 13558,
+    "sha256": "1015224565c9adc94a3a79d9847b3befc8944bfea499bc0c45c6a86daae8bebe"
+  },
+  "NoteHealth/history/NoteHealth-full.zip": {
+    "bytes": 62417,
+    "sha256": "b7c8a02c38cd001e52127d16fbd5df68eff123f55abc4463430f435ac911c425"
+  },
+  "NoteHealth/.gitignore": {
+    "bytes": 57,
+    "sha256": "b4ebf53773c2b2664dc7c98398febad64d333cfd34477799955e575993144b0a"
+  },
+  "NoteHealth/WIFI.md": {
+    "bytes": 8055,
+    "sha256": "6aaf4be118df83b67dc84ec2a2ba3fac0f98a5db44fb4f3eaab4bf64c6d6c223"
+  },
+  "NoteHealth/hardware.py": {
+    "bytes": 7741,
+    "sha256": "f8c88c4838043636006076503f7559cbcd4fd53cb6cb05e3ef0854c4adbb50ce"
+  },
+  "NoteHealth/app.py": {
+    "bytes": 13278,
+    "sha256": "3bd3d9307b8fadcadabc3314bb65943fd8b72b114a482cb7a52fe9b0a0bfcdda"
+  },
+  "NoteHealth/history/NoteHealth-catalog.zip": {
+    "bytes": 281027,
+    "sha256": "515633b47ae7a60e4eb79144b2e9898be58322757a9fc39a69948dca7b3f747e"
+  },
+  "NoteHealth/history/NoteHealth-prototype.zip": {
+    "bytes": 8438,
+    "sha256": "de07461e28762c83beca6517bd3b4301b49ae56328e16591f91a6a20ba772485"
+  },
+  "NoteHealth/wifi/icon.png": {
+    "bytes": 3727,
+    "sha256": "9c58a130c53ae62d76ec0678aec26cf3c875bff9af8838caa0fe37204051d893"
+  },
+  "NoteHealth/wifi/ui.js": {
+    "bytes": 12383,
+    "sha256": "bf983a8e7bb72223abb2fcc13b6436892aa574b4a40d9c7e49c7e290cce982fb"
+  },
+  "NoteHealth/wifi/index.html": {
+    "bytes": 3417,
+    "sha256": "fe63c04f304cd2f47050361c7ee290cf183e847cd72d1512e446d1b2c8e7c237"
+  },
+  "NoteHealth/wifi/ui.css": {
+    "bytes": 1912,
+    "sha256": "946d8cb66de97ae6c359fd6738cbfb772a66553ae4ffc87392708882329d5d62"
+  },
+  "NoteHealth/wifi/manifest.webmanifest": {
+    "bytes": 231,
+    "sha256": "ab2810c9d4655cf81a4bdb5c2cde258551442f2b0ed456bfe79f3278f0ceb997"
+  },
+  "NoteHealth/database/laptops.xlsx": {
+    "bytes": 323145,
+    "sha256": "a8438d6c7a7c30e8f6d14a2a5489e442def57c0592bea57add95992769f4fa16"
+  },
+  "NoteHealth/database/laptops.csv": {
+    "bytes": 187602,
+    "sha256": "3b335ee81dc7ccca4d04b1bf5eb9d3a84c268144a273cd95f351c20b108510de"
+  },
+  "NoteHealth/database/photos.csv": {
+    "bytes": 223311,
+    "sha256": "a49d3543acae9f82c83b444af2f13ffd04a3b5939d722d6046aa948773b3ffe9"
+  },
+  "NoteHealth/database/laptops.db": {
+    "bytes": 798720,
+    "sha256": "0c2fbb4d8dc6084b0cdc964caa0cf38c13079d53a1ce2f8d47354019d8212ee9"
+  },
+  "NoteHealth/database/laptops.xlsx.inspect.ndjson": {
+    "bytes": 4345410,
+    "sha256": "0724b9b4e21aacd67955a77fe53ed08f00410071f352e273a9cb5c26b2147e0f"
+  },
+  "NoteHealth/database/defects.csv": {
+    "bytes": 19078,
+    "sha256": "664ac7a0838845ee665b8666d9bfbbed4d96edfe0116d06dc97f7348b7b1eb07"
+  },
+  "NoteHealth/datasets/validation.csv": {
+    "bytes": 59,
+    "sha256": "db6a3ec6fff60eddcb9e3179059a2a085b5f10cd0099b3bb61f8ca638b7d16c1"
+  },
+  "NoteHealth/datasets/test.csv": {
+    "bytes": 59,
+    "sha256": "db6a3ec6fff60eddcb9e3179059a2a085b5f10cd0099b3bb61f8ca638b7d16c1"
+  },
+  "NoteHealth/datasets/train.csv": {
+    "bytes": 59,
+    "sha256": "db6a3ec6fff60eddcb9e3179059a2a085b5f10cd0099b3bb61f8ca638b7d16c1"
+  },
+  "NoteHealth/tests/test_catalog.py": {
+    "bytes": 2006,
+    "sha256": "5f8cb1c372f2a7f0a69c9ddd23269ac0b74d2ec7bd278265603cc74314b38e9e"
+  },
+  "NoteHealth/tests/test_wifi.py": {
+    "bytes": 4237,
+    "sha256": "83ac48b42632bb3d8c2d3d98b12ab1855f55661f2269a009b95bacd567f0d7d3"
+  },
+  "NoteHealth/tests/browser_wifi.mjs": {
+    "bytes": 2607,
+    "sha256": "a6be8b1cef55d40c2d3bb943fbdcc1df703c05f27a5d4fb3eba8cc1013cb95ca"
+  },
+  "NoteHealth/scripts/import_data.py": {
+    "bytes": 170,
+    "sha256": "cc2be5f6dc57f348730ff86c76f5cf86d1c8dba4fdbc31be588a35ff039e7bd0"
+  },
+  "NoteHealth/scripts/prepare_dataset.py": {
+    "bytes": 149,
+    "sha256": "db74039f688298b036abae1a65176590a269bea4e31141145344dbfba7adccba"
+  },
+  "NoteHealth/scripts/clean_data.py": {
+    "bytes": 357,
+    "sha256": "e18214839985d3ed37aa5e4fe304b968d91a04e725185f3e92e6d2a96ee8b0a0"
+  },
+  "NoteHealth/scripts/html_catalog.py": {
+    "bytes": 2210,
+    "sha256": "865a1a41ff18322f41fb4fa4887c0e239ee6348907cb0c64fe0216c6c463963b"
+  },
+  "NoteHealth/scripts/export_books.py": {
+    "bytes": 2233,
+    "sha256": "5b4f7c78c4c79340a05abc61401861c3a2dc8b68f3775712c35081f7323ed313"
+  },
+  "NoteHealth/scripts/books.mjs": {
+    "bytes": 1670,
+    "sha256": "21b9c629c60e7398b8d8d9b52d1ede53cad8d6d09a9b7504ae987f869419f2db"
+  },
+  "NoteHealth/history/NoteHealth-hardware/requirements.txt": {
+    "bytes": 125,
+    "sha256": "0bab17e34cfc9cca3f8d548e281dcfe399b4ed89d1fd41baf8673722ef5dd0f8"
+  },
+  "NoteHealth/history/NoteHealth-hardware/README.md": {
+    "bytes": 9746,
+    "sha256": "7d97ddb8980c9ccc28f84dac312110f301a00dc68b94948a0a2a24fc4dd0c26c"
+  },
+  "NoteHealth/history/NoteHealth-hardware/hardware.py": {
+    "bytes": 7741,
+    "sha256": "f8c88c4838043636006076503f7559cbcd4fd53cb6cb05e3ef0854c4adbb50ce"
+  },
+  "NoteHealth/history/NoteHealth-hardware/app.py": {
+    "bytes": 13146,
+    "sha256": "1011616f22f0f7893b20d487f1644ce19cb4a6cb09d0e8bae2eb5a6fe6850ec8"
+  },
+  "NoteHealth/templates/laptops.csv": {
+    "bytes": 372,
+    "sha256": "66ac14e2fde26ac45e084335c0b60811ce4a10f301e0046be6dca35ad1654c1e"
+  },
+  "NoteHealth/templates/photos.csv": {
+    "bytes": 68,
+    "sha256": "8fc721723fd63d8958f6d36834c2a7d43084fcee010f26e19aec1a4d944c7298"
+  },
+  "NoteHealth/templates/defects.csv": {
+    "bytes": 56,
+    "sha256": "45c1bccaff81b402efcdbe068d7f3888b27ae04dfd1ab58cc24839cfe2e2695d"
+  },
+  "NoteHealth/history/NoteHealth-prototype/requirements.txt": {
+    "bytes": 110,
+    "sha256": "e0f84c30dac3e4c5b93fe53e38d078b06092994319cd8326c8aef1b3f8708b65"
+  },
+  "NoteHealth/history/NoteHealth-prototype/README.md": {
+    "bytes": 7608,
+    "sha256": "a61c98ae85840513e7c67d305d37c32f809318c04fac02ec669f9c911e3e8fa4"
+  },
+  "NoteHealth/history/NoteHealth-prototype/.gitignore": {
+    "bytes": 57,
+    "sha256": "b4ebf53773c2b2664dc7c98398febad64d333cfd34477799955e575993144b0a"
+  },
+  "NoteHealth/history/NoteHealth-prototype/app.py": {
+    "bytes": 10277,
+    "sha256": "9db41c0a996596a7b695ae7813f0a06ec02c2d7aa0742ba51ca0d1b66a231a8c"
+  },
+  "NoteHealth/data/labels.csv": {
+    "bytes": 59,
+    "sha256": "db6a3ec6fff60eddcb9e3179059a2a085b5f10cd0099b3bb61f8ca638b7d16c1"
+  },
+  "NoteHealth/data/labels.example.csv": {
+    "bytes": 248,
+    "sha256": "ac060870bd5990723d9a1bc40c8c6f450676a95fb1a1282b5201515433a0dfd1"
+  },
+  "NoteHealth/reports/statistics.xlsx.inspect.ndjson": {
+    "bytes": 36733,
+    "sha256": "81513728c37873ef17adc6d96db1134355de6c79d598d676a6e4cc9fa8a6d7aa"
+  },
+  "NoteHealth/reports/summary.json": {
+    "bytes": 1695,
+    "sha256": "974838d945e196fede83996c58551cc90f2a51622b2c6610aa70736c658a5dae"
+  },
+  "NoteHealth/reports/wifi-tests.md": {
+    "bytes": 1885,
+    "sha256": "fdb8391fcdb690df9dc1b80280cb923b1aeff36b0e42546721a4ad3b10ebde1a"
+  },
+  "NoteHealth/reports/collection_report.md": {
+    "bytes": 4083,
+    "sha256": "78159b32d1d6880decb8d1333743e73780d80a27d25f8971248f69dacd7155eb"
+  },
+  "NoteHealth/reports/statistics.xlsx": {
+    "bytes": 5983,
+    "sha256": "5b62c5afa7247aa3d50174834820bdac300acba933724be2244106a48e96383b"
+  },
+  "NoteHealth/history/NoteHealth-hardware/data/labels.example.csv": {
+    "bytes": 248,
+    "sha256": "ac060870bd5990723d9a1bc40c8c6f450676a95fb1a1282b5201515433a0dfd1"
+  },
+  "NoteHealth/history/NoteHealth-prototype/data/labels.example.csv": {
+    "bytes": 248,
+    "sha256": "ac060870bd5990723d9a1bc40c8c6f450676a95fb1a1282b5201515433a0dfd1"
+  }
+}

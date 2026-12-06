@@ -1,0 +1,3 @@
+laptop_id,path,view,score,defects,model,comment,source
+L001,photos/L001/lid.jpg,lid,4,scratch:minor,Example Laptop,Небольшая царапина,own
+L001,photos/L001/keyboard.jpg,keyboard,4,,Example Laptop,Клавиатура целая,own
