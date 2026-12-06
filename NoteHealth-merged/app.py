@@ -99,9 +99,6 @@ def train():
 
 
 def predict(photos, views):
-    if not MODEL.exists():
-        raise ValueError("Модель ещё не обучена. Добавьте размеченные фото и запустите python app.py train")
-    bundle = joblib.load(MODEL)
     if not photos or len(photos) != len(views) or len(photos) > 12:
         raise ValueError("Передайте от 1 до 12 фотографий и по одному ракурсу для каждой")
     if any(v not in VIEWS for v in views):
@@ -109,11 +106,17 @@ def predict(photos, views):
     queries = []
     quality_warnings = []
     for i, photo in enumerate(photos):
-        with Image.open(io.BytesIO(photo)) as image:
-            vector, sharpness = features(image)
+        try:
+            with Image.open(io.BytesIO(photo), formats=["JPEG", "PNG", "WEBP"]) as image:
+                vector, sharpness = features(image)
+        except (ValueError, OSError, Image.DecompressionBombError) as exc:
+            raise ValueError(f"Фото {i + 1} не удалось обработать: {exc}") from exc
         if sharpness < 80:
             quality_warnings.append(f"Фото {i + 1} может быть размытым или малоконтрастным")
         queries.append(vector)
+    if not MODEL.exists():
+        return photo_result(None, quality_warnings + ["Модель ещё не обучена. Нужны локальные размеченные фото."])
+    bundle = joblib.load(MODEL)
     q = np.stack(queries)
     similarities = cosine_similarity(q, bundle["vectors"])
     candidates = []
@@ -129,17 +132,27 @@ def predict(photos, views):
     for item in sorted(candidates, key=lambda x: -x["similarity"]):
         best.setdefault(item["laptop_id"], item)
     similar = list(best.values())[:5]
-    raw = bundle["reg"].predict(q)
-    score = int(np.clip(np.rint(np.median(raw)), 1, 5))
     missing = sorted(REQUIRED - set(views))
-    warnings = quality_warnings + (["Не хватает ракурсов: " + ", ".join(missing)] if missing else [])
-    if not similar:
-        warnings.append("В базе нет фотографий с такими ракурсами; похожие примеры не найдены")
+    unsupported = sorted(REQUIRED - {row["view"] for row in bundle["rows"]} - set(missing))
+    view_names = {"lid": "крышка", "bottom": "дно", "screen": "экран", "keyboard": "клавиатура", "ports": "боковые стороны"}
+    warnings = quality_warnings.copy()
+    if missing:
+        warnings.append("Не хватает ракурсов: " + ", ".join(view_names[view] for view in missing))
+    if unsupported:
+        warnings.append("Нет размеченных примеров для ракурсов: " + ", ".join(view_names[view] for view in unsupported))
+    score = None
+    if not warnings:
+        raw = bundle["reg"].predict(q)
+        score = int(np.clip(np.rint(np.median(raw)), 1, 5))
+    return photo_result(score, warnings, similar)
+
+
+def photo_result(score, warnings, similar=None):
     # This baseline has no calibrated probabilities or trained defect detector.
     return {"score": score, "scale": "1–5, только внешнее состояние",
-            "confidence": "не калибрована", "status": "предварительная оценка",
-            "visible_defects": [], "defect_note": "Автоматическое распознавание дефектов не обучено; показана разметка похожих примеров, а не дефекты загруженного ноутбука.",
-            "similar_examples": similar, "warnings": warnings,
+            "confidence": "не калибрована", "status": "оценка недоступна" if score is None else "предварительная оценка",
+            "visible_defects": [], "defect_note": "Автоматическое распознавание дефектов недоступно. Проверьте снимки вручную.",
+            "similar_examples": similar or [], "warnings": warnings,
             "note": "По фото нельзя оценить аккумулятор, производительность и внутреннюю исправность."}
 
 

@@ -3,6 +3,9 @@ from http.server import BaseHTTPRequestHandler,HTTPServer
 from urllib.parse import parse_qs,urlsplit,quote
 from html import escape
 import statistics,webbrowser
+import base64
+import json
+import os
 from contextlib import closing
 import catalog
 from catalog import *
@@ -50,10 +53,12 @@ def render_page(q, db):
         s+='</article>'
     return s
 class Handler(BaseHTTPRequestHandler):
-    def reply(self,b,m='text/html; charset=utf-8'):
-        self.send_response(200)
+    def reply(self,b,m='text/html; charset=utf-8',status=200,*,no_store=False):
+        self.send_response(status)
         self.send_header('Content-Type',m)
         self.send_header('Content-Length',str(len(b)))
+        if no_store:
+            self.send_header('Cache-Control', 'no-store')
         self.end_headers()
         self.wfile.write(b)
     def do_GET(self):
@@ -64,7 +69,7 @@ class Handler(BaseHTTPRequestHandler):
             path=catalog.ROOT/'ui'/ui_files[u.path]
             if not path.is_file():return self.send_error(404)
             mime='text/javascript; charset=utf-8' if path.suffix=='.js' else 'text/css; charset=utf-8' if path.suffix=='.css' else 'text/html; charset=utf-8'
-            return self.reply(path.read_bytes(),mime)
+            return self.reply(path.read_bytes(),mime,no_store=True)
         if re.fullmatch('/photos/[A-Za-z0-9_-]+/(?:[a-z_]+/)?[a-f0-9]{64}[.]png',u.path):
             path=catalog.ROOT/'data'/u.path[1:]
             if not path.is_file():return self.send_error(404)
@@ -72,6 +77,8 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(page(dict((k,v[0]) for k,v in parse_qs(u.query).items())).encode())
     def do_POST(self):
         if self.headers.get('Origin')!='http://127.0.0.1:8765': return self.send_error(403)
+        if urlsplit(self.path).path == '/app/photo-analysis':
+            return self.analyze_photos()
         try:
             r={k:v[0] for k,v in parse_qs(self.rfile.read(int(self.headers['Content-Length'])).decode()).items()}
             with closing(connect()) as db:
@@ -88,9 +95,46 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(303)
         self.send_header('Location','/?id='+r['laptop_id'])
         self.end_headers()
+
+    def analyze_photos(self):
+        status = 200
+        try:
+            length = int(self.headers.get('Content-Length', '0'))
+            if not 0 < length <= 81_000_000:
+                raise ValueError('Превышен допустимый размер фотографий')
+            data = json.loads(self.rfile.read(length))
+            if not isinstance(data, dict):
+                raise ValueError('Некорректный запрос анализа')
+            photos, views = data.get('photos'), data.get('views')
+            if (not isinstance(photos, list) or not isinstance(views, list)
+                    or not 1 <= len(photos) == len(views) <= 6
+                    or any(not isinstance(value, str) for value in photos + views)):
+                raise ValueError('Передайте от 1 до 6 фотографий с ракурсами')
+            images = [base64.b64decode(photo, validate=True) for photo in photos]
+            if any(not 0 < len(image) <= 10_000_000 for image in images):
+                raise ValueError('Размер каждого изображения должен быть от 1 байта до 10 МБ')
+            if os.environ.get("NOTEHEALTH_VISION") == "1":
+                from photo_vision import assess
+                result = assess(images, views)
+            else:
+                from app import predict
+                result = predict(images, views)
+        except ImportError:
+            status = 503
+            result = {'detail': 'Установите зависимости анализа из requirements.txt в окружение NoteHealth.'}
+        except RuntimeError as exc:
+            status = 503
+            result = {'detail': str(exc)}
+        except (ValueError, OSError) as exc:
+            status = 400
+            result = {'detail': str(exc)}
+        self.reply(json.dumps(result, ensure_ascii=False).encode(), 'application/json; charset=utf-8', status, no_store=True)
 if __name__=='__main__':
     server=HTTPServer(('127.0.0.1',8765),Handler)
     from transfer import serve
     serve()
-    webbrowser.open('http://127.0.0.1:8765/app')
+    start_url = 'http://127.0.0.1:8765/app'
+    if os.environ.get("NOTEHEALTH_VISION") == "1":
+        start_url += '#1'
+    webbrowser.open(start_url)
     server.serve_forever()
