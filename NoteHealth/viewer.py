@@ -18,7 +18,7 @@ def render_page(q, db):
     selected=next((r for r in items if r['laptop_id']==q.get('id')),None)
     s="""<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>NoteHealth · Каталог</title>
 <style>body{font:16px/1.55 system-ui;margin:4% auto;max-width:1100px;padding:16px;background:#f3f7fa;color:#143149}a{color:#006d72}article,form{background:white;padding:18px;border-radius:14px;margin:12px 0}input,button{padding:9px;border:1px solid #adbec7;border-radius:7px;max-width:95%}button{background:#006d72;color:white}label{display:inline-grid;width:245px;margin:6px}img{width:210px;vertical-align:top}small{color:#52677a}</style>
-<a href="/">NoteHealth</a>　<a href="/?new=1">Добавить устройство</a><h1>Каталог ноутбуков</h1>
+<a href="/app">NoteHealth · Проверка и отчёт</a>　<a href="/">Каталог</a>　<a href="/?new=1">Добавить устройство</a><h1>Каталог ноутбуков</h1>
     <form>Поиск по модели, городу или характеристикам """+f'<input name=q value="{e(q.get("q"))}"> Баллы <input name=band placeholder="85–94" value="{e(q.get("band"))}"> <button>Найти</button></form>'
     if selected or 'new' in q:
         r=selected or {}
@@ -59,6 +59,12 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.headers.get('Host')!='127.0.0.1:8765':return self.send_error(403)
         u=urlsplit(self.path)
+        ui_files={'/app':'index.html','/app/':'index.html','/app/app.js':'app.js','/app/style.css':'style.css'}
+        if u.path in ui_files:
+            path=catalog.ROOT/'ui'/ui_files[u.path]
+            if not path.is_file():return self.send_error(404)
+            mime='text/javascript; charset=utf-8' if path.suffix=='.js' else 'text/css; charset=utf-8' if path.suffix=='.css' else 'text/html; charset=utf-8'
+            return self.reply(path.read_bytes(),mime)
         if re.fullmatch('/photos/[A-Za-z0-9_-]+/(?:[a-z_]+/)?[a-f0-9]{64}[.]png',u.path):
             path=catalog.ROOT/'data'/u.path[1:]
             if not path.is_file():return self.send_error(404)
@@ -86,5 +92,5 @@ if __name__=='__main__':
     server=HTTPServer(('127.0.0.1',8765),Handler)
     from transfer import serve
     serve()
-    webbrowser.open('http://127.0.0.1:8765')
+    webbrowser.open('http://127.0.0.1:8765/app')
     server.serve_forever()

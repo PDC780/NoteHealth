@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NoteHealth · Оценка цены</title>
+<style>
+body{font:16px/1.5 system-ui;background:#f3f7fa;color:#143149;max-width:1000px;margin:32px auto;padding:0 16px}section{background:white;border-radius:16px;padding:24px;margin:20px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}label{display:block}input,select,textarea,button{box-sizing:border-box;font:inherit;padding:9px;border:1px solid #aebfc8;border-radius:7px;max-width:100%}input:not([type=checkbox]),select,textarea{width:100%}button{cursor:pointer;background:#006d72;color:white;margin:8px 8px 8px 0}button:disabled{opacity:.5;cursor:wait}a{color:#006d72}pre{white-space:pre-wrap;overflow-wrap:anywhere}small{color:#52677a}.notice{background:#fff3d4;padding:12px;border-radius:8px}.price{font-size:26px;font-weight:700}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px;border-bottom:1px solid #ddd}#offers{overflow:auto}
+</style>
+<nav><a href="/">Фотоанализ</a> · <a href="/inventory">Батарея и SMART</a> · <a href="http://127.0.0.1:8765/">Каталог команды</a></nav>
+<h1>Сколько может стоить ноутбук</h1>
+<p>Характеристики, локальная оценка фото и проверенные аналоги — в одном отчёте.</p>
+<p class="notice">Цены Авито автоматически не получены. Без подтверждённых аналогов программа не назначает цену. Фото обрабатываются локально, без внешнего ИИ.</p>
+<section><h2>1. Характеристики и техническое состояние</h2>
+<button id="scan">Собрать характеристики</button><label><input id="scanSmart" type="checkbox"> Читать SMART (нужен smartctl)</label><pre id="scanResult"></pre>
+<div class="grid" id="device">
+<label>Модель<input id="model" maxlength="200" placeholder="Lenovo ThinkPad T480"></label>
+<label>Процессор<input id="cpu" maxlength="200"></label>
+<label>RAM, ГБ<input id="ram_gb" type="number" min="1" max="2048" value="8"></label>
+<label>Накопители, ГБ<input id="storage_gb" type="number" min="1" max="100000" value="256"></label>
+<label>Тип накопителя<select id="storage_type"><option>SSD</option><option>HDD</option><option>Mixed</option></select></label>
+<label>Графика<input id="gpu" maxlength="200"></label><label>Город<input id="city" maxlength="200"></label>
+<label>Износ батареи, % (пусто — неизвестен)<input id="battery_wear" type="number" min="0" max="100" step="0.1"></label>
+<label>SMART<select id="smart_risk"><option value="unknown">Неизвестен</option><option value="ok">Явных признаков риска нет</option><option value="warning">Есть признаки риска</option><option value="critical">Критические признаки</option></select></label>
+</div><p><small>Проверьте характеристики и округлите ёмкости до комплектации. Исключите внешние диски. Названия модели, CPU и графики должны совпадать с аналогами.</small></p></section>
+<section><h2>2. Внешнее состояние</h2>
+<p>Добавьте крышку, экран, клавиатуру, порты и днище. Модель должна быть заранее обучена на вашей разметке; без неё используйте ручную оценку.</p>
+<div id="photos"></div><button id="addPhoto">Добавить фото</button><button id="predict">Оценить локальной моделью</button><pre id="photoResult"></pre>
+<button id="applyPhoto" hidden>Подтвердить и применить рекомендацию</button>
+<label>Категория для цены<select id="cosmetic"><option value="unknown">Не оценено</option><option value="good">Хорошее</option><option value="minor">Мелкие следы</option><option value="moderate">Заметные царапины/сколы</option><option value="severe">Сильные повреждения</option></select></label>
+<label>Подтверждённые дефекты<textarea id="defects" maxlength="4000" rows="3"></textarea></label>
+<small>Связь балла 1–5 с ценовой категорией — учебное правило: 5 → хорошее, 4 → мелкие следы, 3 → заметные дефекты, 1–2 → сильные повреждения. Проверьте категорию сами. Разметка похожих фото не является дефектами вашего ноутбука.</small>
+</section>
+<section><h2>3. Проверенные аналоги</h2><a href="/valuation/template" download>Скачать шаблон CSV</a>
+<input id="csv" type="file" accept=".csv"><button id="import">Импортировать CSV</button><button id="clear">Очистить аналоги</button>
+<details><summary>Добавить аналог вручную</summary><p>Характеристики копируются из раздела 1: добавляйте здесь только точно совпадающие комплектации. Другие объёмы можно указать через CSV.</p>
+<label>Цена предложения, ₽<input id="offerPrice" type="number" min="100"></label><label>Ссылка Авито<input id="offerUrl" type="url"></label><label>Дата проверки<input id="offerDate" type="date"></label>
+<label><input id="offerVerified" type="checkbox"> Проверил цену, комплектацию, город и хорошее рабочее состояние аналога</label><button id="addOffer">Добавить аналог</button></details><div id="offers"></div><p id="marketMessage"></p></section>
+<section><h2>4. Цена и объявление</h2><label><input id="confirmed" type="checkbox"> Характеристики и состояние проверены</label><button id="calculate">Рассчитать цену</button><p id="message" role="status"></p>
+<div id="output" hidden><p id="price" class="price"></p><pre id="warnings"></pre><details><summary>Основания расчёта</summary><pre id="grounds"></pre></details><h3>Черновик объявления</h3><pre id="advertisement"></pre><button id="json">Скачать JSON</button><button id="markdown">Скачать отчёт</button><button id="text">Скачать объявление</button></div></section>
+<script>
+const $=id=>document.getElementById(id);let analogs=[],photo=null,photoConfirmed=false,report=null,revision=0,photoRevision=0,marketRevision=0;
+function invalidate(){revision++;report=null;$('output').hidden=true;$('message').textContent='Данные изменились. Выполните расчёт.'}
+function device(){let d={};for(const k of ['model','cpu','ram_gb','storage_gb','storage_type','gpu','city'])d[k]=['ram_gb','storage_gb'].includes(k)?Number($(k).value):$(k).value.trim();return d}
+async function request(url,options){const r=await fetch(url,options);const d=await r.json();if(!r.ok)throw Error(typeof d.detail==='string'?d.detail:JSON.stringify(d.detail||d));return d}
+function jsonOptions(data){return {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}}
+async function busy(id,task){$(id).disabled=true;try{await task()}catch(e){$('message').textContent=e.message}finally{$(id).disabled=false}}
+for(const id of ['device','cosmetic','defects','confirmed'])$(id).addEventListener('input',invalidate);
+function photoChanged(){photoRevision++;photo=null;photoConfirmed=false;$('applyPhoto').hidden=true;$('photoResult').textContent='';$('cosmetic').value='unknown';invalidate()}
+function addPhoto(){const row=document.createElement('div'),file=document.createElement('input'),view=document.createElement('select'),remove=document.createElement('button');file.type='file';file.accept='image/jpeg,image/png,image/webp';for(const [v,t] of [['lid','Крышка'],['keyboard','Клавиатура'],['screen','Экран'],['ports','Порты'],['bottom','Днище'],['damage','Повреждение']]){let o=new Option(t,v);view.add(o)}remove.textContent='Убрать';remove.onclick=()=>{row.remove();photoChanged()};row.append(file,view,remove);row.onchange=photoChanged;$('photos').append(row);photoChanged()}
+$('addPhoto').onclick=addPhoto;addPhoto();
+$('predict').onclick=()=>busy('predict',async()=>{photo=null;photoConfirmed=false;$('applyPhoto').hidden=true;$('cosmetic').value='unknown';invalidate();const rev=photoRevision,f=new FormData();for(const row of $('photos').children){const file=row.querySelector('input').files[0];if(file){f.append('photos',file);f.append('views',row.querySelector('select').value)}}$('photoResult').textContent='Анализ…';try{const d=await request('/predict',{method:'POST',body:f});if(rev!==photoRevision)return;photo=d;$('photoResult').textContent=JSON.stringify(d,null,2);$('applyPhoto').hidden=false}catch(e){$('photoResult').textContent=e.message;throw e}});
+$('applyPhoto').onclick=()=>{if(!photo)return;$('cosmetic').value={1:'severe',2:'severe',3:'moderate',4:'minor',5:'good'}[photo.score]||'unknown';photoConfirmed=true;invalidate()};
+$('scan').onclick=()=>busy('scan',async()=>{invalidate();const rev=revision;$('scanResult').textContent='Чтение сведений…';const d=await request('/hardware/inventory?include_smart='+$('scanSmart').checked,{method:'POST'});$('scanResult').textContent=JSON.stringify(d,null,2);if(rev!==revision){$('message').textContent='Поля изменились во время диагностики. Перенесите сведения вручную.';return}for(const k of ['model','cpu'])if(d[k])$(k).value=d[k];if(d.ram_gb)$('ram_gb').value=d.ram_gb;if(d.gpu?.length)$('gpu').value=d.gpu.join(', ');let wear=(d.batteries||[]).map(b=>b.wear_percent).filter(v=>v!==null&&v!==undefined);$('battery_wear').value=wear.length?Math.max(...wear):'';let risks=(d.smart||[]).map(x=>x.risk);$('smart_risk').value=risks.includes('critical')?'critical':risks.includes('warning')?'warning':risks.length&&risks.every(x=>x==='ok')?'ok':'unknown';$('confirmed').checked=false;invalidate()});
+function showOffers(){marketRevision++;const table=document.createElement('table');for(const a of analogs){const row=table.insertRow();for(const value of [a.model,a.price+' ₽',a.city,a.observed_at,a.verified?'Проверено пользователем':'Не проверено'])row.insertCell().textContent=value}$('offers').replaceChildren(table);$('marketMessage').textContent='Аналогов: '+analogs.length;invalidate()}
+$('import').onclick=()=>busy('import',async()=>{const rev=marketRevision;if(!$('csv').files.length)throw Error('Выберите CSV');const f=new FormData();f.append('file',$('csv').files[0]);const d=await request('/valuation/import-csv',{method:'POST',body:f});if(rev!==marketRevision)throw Error("Список аналогов изменился. Повторите импорт.");analogs=d.comparables;showOffers()});
+$('clear').onclick=()=>{analogs=[];showOffers()};
+const now=new Date();$('offerDate').value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+$('addOffer').onclick=()=>busy('addOffer',async()=>{if(!$('offerVerified').checked)throw Error('Сначала проверьте аналог');const a={...device(),price:Number($('offerPrice').value),url:$('offerUrl').value.trim(),observed_at:$('offerDate').value,source:'avito_manual',condition:'working_good',verified:true};await request('/valuation/estimate',jsonOptions({device:device(),comparables:[a]}));analogs.push(a);showOffers()});
+$('calculate').onclick=()=>busy('calculate',async()=>{invalidate();if(!$('confirmed').checked)throw Error('Подтвердите характеристики и состояние');const rev=revision;const d=await request('/valuation/report',jsonOptions({device:device(),comparables:analogs,battery_wear:$('battery_wear').value===''?null:Number($('battery_wear').value),smart_risk:$('smart_risk').value,cosmetic:$('cosmetic').value,defects:$('defects').value,photo_score:photoConfirmed?photo.score:null,photo_confirmed:photoConfirmed}));if(rev!==revision){$('message').textContent='Данные изменились во время расчёта. Повторите расчёт.';return}report=d;const p=d.report.pricing;$('price').textContent=p.range?`${p.range.low.toLocaleString('ru-RU')}–${p.range.high.toLocaleString('ru-RU')} ₽ · ориентир ${p.range.recommended.toLocaleString('ru-RU')} ₽`:'Недостаточно данных — цена не рассчитана';$('warnings').textContent=p.warnings.join('\n');$('grounds').textContent=JSON.stringify(p,null,2);$('advertisement').textContent=d.report.advertisement;$('output').hidden=false;$('message').textContent='Отчёт готов. Проверяйте текст перед публикацией.'});
+function download(content,name,type){const u=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+$('json').onclick=()=>{if(report)download(JSON.stringify(report.report,null,2),'notehealth-report.json','application/json')};$('markdown').onclick=()=>{if(report)download(report.markdown,'notehealth-report.md','text/markdown')};$('text').onclick=()=>{if(report)download(report.report.advertisement,'notehealth-advertisement.txt','text/plain')};
+</script></html>
