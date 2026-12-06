@@ -186,14 +186,31 @@ def inspect_keyboard(image):
     }, "required": ["status", "key", "evidence"], "additionalProperties": False}
     width, height = image.size
     right = width * 2 // 5
-    result = ask_model(KEYBOARD_PROMPT, [
+    result = keyboard_response(ask_model(KEYBOARD_PROMPT, [
         {"type": "text", "text": "Overview of the uploaded photograph:"},
         image_part(image, 672),
         {"type": "text", "text": "Enlargement of the upper right:"},
         image_part(image.crop((right, 0, width, height * 2 // 3)), 1152),
         {"type": "text", "text": "Enlargement of the lower right:"},
         image_part(image.crop((right, height // 3, width, height)), 1152),
-    ], schema, 96)
+    ], schema, 96), statuses, keys, evidence)
+    if result["status"] != "missing":
+        return result
+    confirmation = keyboard_response(ask_model(KEYBOARD_PROMPT.replace(
+        "The images are an overview and two enlargements of the same photograph.",
+        "This is the original photograph. Assess it independently."
+    ), [
+        {"type": "text", "text": "Verify a missing key only if the socket is visible in this photograph."},
+        image_part(image, 1152),
+    ], schema, 96), statuses, keys, evidence)
+    if confirmation["status"] != "missing":
+        return {"status": "unclear", "key": "unknown", "evidence": "none"}
+    if confirmation["key"] != result["key"]:
+        result["key"] = "unknown"
+    return result
+
+
+def keyboard_response(result, statuses, keys, evidence):
     if (not isinstance(result, dict) or result.get("status") not in statuses
             or result.get("key") not in keys or result.get("evidence") not in evidence):
         raise RuntimeError("Модель не вернула результат проверки клавиатуры.")
