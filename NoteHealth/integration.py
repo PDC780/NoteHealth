@@ -15,9 +15,11 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from laptop_eval.diagnostics import parse_battery_xml
 from laptop_eval.health import summarize_smart, assess_inventory
+from laptop_eval.evidence import EvidenceStore, compare_evidence
 
 router = APIRouter(tags=['Диагностика и цена'])
 ROOT = Path(__file__).resolve().parent
+evidence_store = EvidenceStore()
 
 
 @router.get('/valuation', response_class=HTMLResponse)
@@ -44,12 +46,24 @@ class ValuationRequest(BaseModel):
     defects: str = Field(default='', max_length=4000)
     photo_score: int | None = Field(default=None, ge=1, le=5, strict=True)
     photo_confirmed: bool = False
+    diagnostic_id: str | None = Field(default=None, pattern=r'^[0-9a-f]{32}$')
+    diagnostic_override_reason: str = Field(default='', max_length=1000)
 
 
 @router.post('/hardware/inventory')
 def inventory(include_smart: bool = False):
     """Read-only inventory; no benchmarks or file write throughput tests."""
-    return collect(include_smart=include_smart)
+    result = collect(include_smart=include_smart)
+    result['origin'] = 'local_system_probe'
+    return evidence_store.put(result)
+
+
+@router.get('/hardware/evidence/{diagnostic_id}')
+def diagnostic_evidence(diagnostic_id: str):
+    try:
+        return evidence_store.get(diagnostic_id)
+    except KeyError as exc:
+        raise HTTPException(404, detail='Диагностика больше не доступна. Повторите проверку/импорт или отсоедините её и используйте ручной ввод.') from exc
 
 
 @router.post('/hardware/import-smart')
@@ -67,10 +81,10 @@ async def import_smart(file: UploadFile = File(...)):
             raise ValueError('Нужен JSON, экспортированный smartctl -a -j')
         record = summarize_smart(payload)
         record['source'] = 'user_import_smartctl'
-        return {'origin': 'imported_smartctl', 'analyzed_at': datetime.now(timezone.utc).isoformat(),
+        return evidence_store.put({'origin': 'imported_smartctl', 'analyzed_at': datetime.now(timezone.utc).isoformat(),
                 'collected_at': None, 'smart': [record], 'batteries': [],
                 'assessment': assess_inventory([], [record], record['read_complete']),
-                'warnings': ['Импортирован один отчёт диска; принадлежность этому ноутбуку и актуальность не проверены. Другие диски не проверены.']}
+                'warnings': ['Импортирован один отчёт диска; принадлежность этому ноутбуку и актуальность не проверены. Другие диски не проверены.']})
     except (ValueError, UnicodeError, RecursionError) as exc:
         raise HTTPException(400, detail=str(exc)) from exc
 
@@ -84,10 +98,10 @@ async def import_battery(file: UploadFile = File(...)):
         batteries = parse_battery_xml(data.decode('utf-8-sig'))
         if not batteries:
             raise ValueError('В отчёте нет элементов Battery. Нужен powercfg /batteryreport /xml')
-        return {'origin': 'imported_batteryreport', 'analyzed_at': datetime.now(timezone.utc).isoformat(),
+        return evidence_store.put({'origin': 'imported_batteryreport', 'analyzed_at': datetime.now(timezone.utc).isoformat(),
                 'collected_at': None, 'batteries': batteries, 'smart': [],
                 'assessment': assess_inventory(batteries, []),
-                'warnings': ['Импортированный отчёт батареи: дата измерения и принадлежность ноутбуку не проверены.']}
+                'warnings': ['Импортированный отчёт батареи: дата измерения и принадлежность ноутбуку не проверены.']})
     except (ValueError, UnicodeError, ET.ParseError) as exc:
         raise HTTPException(400, detail=str(exc)) from exc
 
@@ -118,9 +132,24 @@ def valuation_report(request: ValuationRequest):
         raise HTTPException(400, detail='Подтвердите результат фотоанализа или не используйте его в отчёте.')
     result = valuation(request)
     device = Device(**request.device)
+    diagnostics = {}
+    if request.diagnostic_id:
+        diagnostics = diagnostic_evidence(request.diagnostic_id)
+        differences = compare_evidence(diagnostics, device, request.battery_wear, request.smart_risk)
+        reason = request.diagnostic_override_reason.strip()
+        if differences and not reason:
+            raise HTTPException(400, detail='Значения отличаются от диагностики (' +
+                                ', '.join(d['field'] for d in differences) +
+                                '). Укажите причину ручного изменения или отсоедините диагностику.')
+        diagnostics['valuation_comparison'] = differences
+        diagnostics['override_reason'] = reason if differences else None
+        result['warnings'].extend(diagnostics.get('warnings', []))
+        result['warnings'].extend(diagnostics.get('assessment', {}).get('actions', []))
+        if differences:
+            result['warnings'].append('Цена использует значения владельца, отличающиеся от диагностики. Исходные данные и причина сохранены в отчёте.')
     vision = None if request.photo_score is None else {
         'provider': 'local_model_user_confirmed', 'score': request.photo_score,
         'note': 'Балл локальной модели передан и подтверждён пользователем. Категория для цены выбрана отдельно; это не процент износа.'}
-    report = make_report(device, result, {}, match_reference(device, ROOT / 'data/reference_specs.json'),
+    report = make_report(device, result, diagnostics, match_reference(device, ROOT / 'data/reference_specs.json'),
                          request.cosmetic, request.defects, vision, request.battery_wear, request.smart_risk)
     return {'report': report, 'markdown': as_markdown(report)}
