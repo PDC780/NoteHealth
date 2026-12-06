@@ -1,5 +1,5 @@
 """Shared API contracts for diagnostics and verified market comparisons."""
-from fastapi import APIRouter, HTTPException, UploadFile, File
+from fastapi import APIRouter, HTTPException, UploadFile, File, Query
 from pydantic import BaseModel, Field
 from fastapi.responses import HTMLResponse
 from laptop_eval.diagnostics import collect
@@ -16,10 +16,34 @@ from datetime import datetime, timezone
 from laptop_eval.diagnostics import parse_battery_xml
 from laptop_eval.health import summarize_smart, assess_inventory
 from laptop_eval.evidence import EvidenceStore, compare_evidence
+from laptop_eval.catalog_market import catalog_candidates, prepare_comparables
+import sqlite3
 
 router = APIRouter(tags=['Диагностика и цена'])
 ROOT = Path(__file__).resolve().parent
 evidence_store = EvidenceStore()
+
+
+@router.get('/market', response_class=HTMLResponse)
+def market_page():
+    return (ROOT / 'market.html').read_text(encoding='utf-8')
+
+
+@router.get('/market/catalog')
+def market_catalog(q: str = Query(default='', max_length=200), limit: int = Query(default=20, ge=1, le=50)):
+    try:
+        return catalog_candidates(ROOT / 'database/laptops.db', q, limit)
+    except (sqlite3.Error, OSError) as exc:
+        raise HTTPException(503, detail='Каталог недоступен. Используйте ручной ввод или CSV; база не изменена.') from exc
+
+
+class MarketPreparation(BaseModel):
+    comparables: list[dict] = Field(min_length=1, max_length=1000)
+
+
+@router.post('/market/prepare')
+def market_prepare(request: MarketPreparation):
+    return prepare_comparables(request.comparables)
 
 
 @router.get('/valuation', response_class=HTMLResponse)

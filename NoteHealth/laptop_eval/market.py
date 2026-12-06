@@ -2,6 +2,7 @@
 import csv
 import io
 import os
+import re
 from urllib.parse import urlencode, urlsplit, urlunsplit
 import requests
 from .models import Comparable
@@ -37,6 +38,11 @@ def import_csv(data: bytes):
 
 def canonical_url(url):
     p = urlsplit(url)
+    host = p.hostname or ''
+    if host == 'avito.ru' or host.endswith('.avito.ru'):
+        match = re.search(r'(?:_|/)(\d{6,})/?$', p.path)
+        if match:
+            return 'avito:item:' + match.group(1)
     return urlunsplit((p.scheme.lower(), p.netloc.lower(), p.path.rstrip('/'), '', ''))
 
 
