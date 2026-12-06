@@ -203,10 +203,9 @@ def inspect_keyboard(image):
         {"type": "text", "text": "Verify a missing key only if the socket is visible in this photograph."},
         image_part(image, 1152),
     ], schema, 96), statuses, keys, evidence)
-    if confirmation["status"] != "missing":
+    if (confirmation["status"] != "missing" or confirmation["key"] != result["key"]
+            or confirmation["evidence"] != result["evidence"]):
         return {"status": "unclear", "key": "unknown", "evidence": "none"}
-    if confirmation["key"] != result["key"]:
-        result["key"] = "unknown"
     return result
 
 

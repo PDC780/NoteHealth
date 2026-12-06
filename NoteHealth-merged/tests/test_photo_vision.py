@@ -57,3 +57,11 @@ class KeyboardAssessmentTests(unittest.TestCase):
         )
         self.assertIsNone(result["score"])
         self.assertEqual(result["visible_defects"], [])
+
+    def test_conflicting_key_names_are_not_reported(self):
+        result = self.assess(
+            {"status": "missing", "key": "Enter", "evidence": "empty_socket"},
+            {"status": "missing", "key": "Backspace", "evidence": "empty_socket"},
+        )
+        self.assertIsNone(result["score"])
+        self.assertEqual(result["visible_defects"], [])
