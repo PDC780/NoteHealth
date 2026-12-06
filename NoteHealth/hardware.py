@@ -26,6 +26,10 @@ def unavailable(name, reason):
     return check(name, status="unavailable", detail=reason)
 
 
+def failed(name, reason):
+    return check(name, status="error_detected", detail=reason)
+
+
 def cpu_benchmark(seconds=3.0):
     """Fixed SHA-256 workload, reporting throughput rather than a vendor score."""
     block = b"NoteHealth hardware benchmark v1" * 1024
@@ -53,6 +57,15 @@ def memory_benchmark():
     return round(size / MIB / statistics.median(times), 1)
 
 
+def verify_disk_data(stream, payload, blocks):
+    """Verify only our temporary file, including truncation and extra bytes."""
+    for index in range(blocks):
+        if stream.read(len(payload)) != payload:
+            raise RuntimeError(f"Прочитанные данные отличаются от записанных: блок {index + 1}")
+    if stream.read(1):
+        raise RuntimeError("Размер прочитанного файла больше ожидаемого")
+
+
 def disk_benchmark():
     """A bounded 64 MiB sequential write/read in the system temp directory."""
     payload = os.urandom(MIB)
@@ -67,8 +80,7 @@ def disk_benchmark():
         write = 64 / max(time.perf_counter() - start, 1e-9)
         start = time.perf_counter()
         with path.open("rb") as stream:
-            while stream.read(MIB):
-                pass
+            verify_disk_data(stream, payload, 64)
         read = 64 / max(time.perf_counter() - start, 1e-9)
     return round(write, 1), round(read, 1)
 
@@ -78,12 +90,23 @@ def snapshot():
     c = result["checks"]
     c["cpu_model"] = check("Модель процессора", platform.processor() or None) if platform.processor() else unavailable("Модель процессора", "ОС не сообщила модель")
     c["cpu_benchmark"] = check("CPU SHA-256", cpu_benchmark(), "МиБ/с", detail="3 секунды, медиана трёх интервалов; сравнивайте только ту же версию теста")
-    c["memory_benchmark"] = check("Копирование памяти", memory_benchmark(), "МиБ/с", detail="64 МиБ, медиана трёх запусков; зависит от Python и кэша")
+    try:
+        c["memory_benchmark"] = check("Копирование памяти", memory_benchmark(), "МиБ/с", detail="64 МиБ с проверкой копии; проверен только выделенный буфер, не вся RAM")
+    except RuntimeError as exc:
+        c["memory_benchmark"] = failed("Проверка копии памяти", str(exc))
+    except (MemoryError, OSError) as exc:
+        c["memory_benchmark"] = unavailable("Копирование памяти", str(exc))
     try:
         write, read = disk_benchmark()
         c["disk_write"] = check("Запись в системный временный каталог", write, "МиБ/с", detail="64 МиБ; файловый кэш влияет на результат")
-        c["disk_read"] = check("Чтение из системного временного каталога", read, "МиБ/с", detail="64 МиБ; файловый кэш влияет на результат")
+        c["disk_read"] = check("Чтение и сверка временного файла", read, "МиБ/с", detail="64 МиБ побайтно сверены; кэш влияет на результат. Вся поверхность диска не проверена")
+        c["disk_integrity"] = check("Целостность временного файла", True, detail="Совпали все 64 МиБ; не проверяет все секторы и не исключает скрытые сбои")
+    except RuntimeError as exc:
+        c["disk_integrity"] = failed("Целостность временного файла", str(exc))
+        c["disk_write"] = unavailable("Скорость записи", "Проверка целостности не пройдена")
+        c["disk_read"] = unavailable("Скорость чтения", "Проверка целостности не пройдена")
     except (OSError, PermissionError) as exc:
+        c["disk_integrity"] = unavailable("Целостность временного файла", str(exc))
         c["disk_write"] = unavailable("Скорость записи", str(exc))
         c["disk_read"] = unavailable("Скорость чтения", str(exc))
     if psutil is None:
@@ -116,6 +139,9 @@ def grade(report):
     checks = report["checks"]
     health = []
     notes = []
+    detected = [c['name'] for c in checks.values() if c['status'] == 'error_detected']
+    if detected:
+        notes.append('Обнаружено несовпадение данных: ' + ', '.join(detected) + '. Требуется повторная диагностика; конкретный неисправный компонент ещё не установлен.')
     temp = checks.get("temperatures", {})
     if temp.get("status") == "measured":
         value = temp["value"]

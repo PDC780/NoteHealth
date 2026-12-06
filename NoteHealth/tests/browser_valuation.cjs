@@ -35,7 +35,27 @@ const server=spawn(process.env.NH_PYTHON||'python',['-m','uvicorn','app:app','--
   await page.waitForFunction(()=>document.querySelector('#price').textContent.includes('Недостаточно данных'));
   await page.setViewportSize({width:390,height:844});
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Mobile horizontal overflow');
+  await page.goto('http://127.0.0.1:18080/inventory');
+  const telemetry={smart_status:{passed:true},nvme_smart_health_information_log:{media_errors:3,percentage_used:101}};
+  await page.setInputFiles('#smartFile',{name:'synthetic.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(telemetry))});
+  await page.click('#importSmart');
+  await page.waitForFunction(()=>document.querySelector('#results').hidden===false);
+  assert((await page.textContent('#origin')).includes('импортированный'));
+  assert((await page.textContent('#summary')).includes('Есть признаки риска'));
+  assert((await page.textContent('#summary')).includes('101%'));
+  const xml='<BatteryReport><Battery><DesignCapacity>50000</DesignCapacity><FullChargeCapacity>30000</FullChargeCapacity></Battery></BatteryReport>';
+  await page.setInputFiles('#batteryFile',{name:'synthetic.xml',mimeType:'application/xml',buffer:Buffer.from(xml)});
+  await page.click('#importBattery');
+  await page.waitForFunction(()=>document.querySelector('#summary').textContent.includes('40%'));
+  assert((await page.textContent('#summary')).includes('SMART не получен'));
+  const inventoryDownload=page.waitForEvent('download');await page.click('#save');
+  assert.equal((await inventoryDownload).suggestedFilename(),'notehealth-inventory.json');
+  await page.setInputFiles('#smartFile',{name:'bad.json',mimeType:'application/json',buffer:Buffer.from('{}')});
+  await page.click('#importSmart');
+  await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('Нужен JSON'));
+  assert(await page.locator('#results').isHidden(),'An invalid import must hide previous results');
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Inventory mobile overflow');
   assert.deepEqual(errors,[]);
-  console.log('Valuation browser flow passed: empty market, CSV, price, download, invalidation, mobile layout.');
+  console.log('Browser flows passed: valuation, SMART/battery imports, provenance, downloads, invalidation, mobile layout.');
  }finally{await browser?.close();server.kill()}
 })().catch(e=>{console.error(e);process.exitCode=1});

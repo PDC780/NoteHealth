@@ -28,6 +28,8 @@ def battery_health(design, full):
 
 
 def parse_battery_xml(text):
+    if '<!DOCTYPE' in text.upper() or '<!ENTITY' in text.upper():
+        raise ValueError('XML с DTD или сущностями не поддерживается')
     root = ET.fromstring(text)
     result = []
     for battery in root.iter():
@@ -36,55 +38,53 @@ def parse_battery_xml(text):
         design, full = values.get('DesignCapacity'), values.get('FullChargeCapacity')
         result.append({'design_capacity': design, 'full_charge_capacity': full, 'unit': 'mWh',
                        'cycles': values.get('CycleCount'), 'wear_percent': battery_health(design, full),
-                       'source': 'powercfg batteryreport'})
+                       'source': 'powercfg batteryreport',
+                       'note': 'Ёмкость полной зарядки — оценка контроллера, не результат теста автономности.'})
     return result
 
 
-def summarize_smart(payload):
-    if not isinstance(payload, dict): raise ValueError('SMART JSON должен быть объектом')
-    passed = payload.get('smart_status', {}).get('passed')
-    nvme = payload.get('nvme_smart_health_information_log', {})
-    risk = 'ok' if passed is True else 'unknown'
-    reasons = []
-    if passed is False or nvme.get('critical_warning', 0):
-        risk = 'critical'; reasons.append('SMART failed / NVMe critical warning')
-    attrs = payload.get('ata_smart_attributes', {}).get('table', [])
-    for attr in attrs:
-        if attr.get('id') in (5, 197, 198) and attr.get('raw', {}).get('value', 0) > 0:
-            if risk != 'critical': risk = 'warning'
-            reasons.append(f"ATA {attr['id']}: {attr.get('raw', {}).get('value')}")
-    used = nvme.get('percentage_used')
-    if isinstance(used, (float, int)) and used >= 100 and risk != 'critical':
-        risk = 'warning'; reasons.append('NVMe: заявленный ресурс записи исчерпан')
-    return {'model': payload.get('model_name'), 'capacity_bytes': payload.get('user_capacity', {}).get('bytes'),
-            'risk': risk, 'reasons': reasons, 'percentage_used': used,
-            'power_on_hours': payload.get('power_on_time', {}).get('hours'),
-            'temperature_c': payload.get('temperature', {}).get('current'),
-            'note': 'SMART не гарантирует отсутствие неисправностей; percentage_used — ресурс записи, не износ всего ноутбука.'}
+# Public import retained for existing callers.
+from .health import summarize_smart, assess_inventory
 
 
 def collect_smart():
     exe = shutil.which('smartctl')
-    if not exe: return [], ['smartctl не установлен или отсутствует в PATH. SMART недоступен.']
+    if not exe:
+        return [], ['smartctl не установлен или отсутствует в PATH. SMART недоступен.']
     records, errors = [], []
     try:
         code, out = run([exe, '--scan', '-j'])
-        if code != 0: return [], ['smartctl: сканирование устройств недоступно.']
+        if code != 0:
+            return [], ['smartctl: сканирование устройств недоступно.']
         devices = json.loads(out).get('devices', [])
-        for device in devices[:8]:
-            args = [exe, '-a', '-j', device['name']]
-            if device.get('type'): args += ['-d', device['type']]
+        if not isinstance(devices, list):
+            raise ValueError('Некорректный список устройств')
+    except (OSError, subprocess.TimeoutExpired, ValueError, AttributeError):
+        return [], ['SMART: не удалось получить список устройств.']
+    for device in devices[:8]:
+        name = device.get('name') if isinstance(device, dict) else None
+        try:
+            if not isinstance(name, str) or not name or name.startswith('-'):
+                raise ValueError('Некорректное имя устройства')
+            args = [exe, '-a', '-j']
+            if device.get('type'):
+                args += ['-d', device['type']]
+            args.append(name)
             code, out = run(args, timeout=12)
-            data = json.loads(out)
-            # smartctl uses a bitmask: low 3 bits are command/device/read failures.
-            if code & 7:
-                errors.append(f"SMART {device['name']}: чтение неполное или нет прав")
-            record = summarize_smart(data)
-            if code & 7 and record['risk'] == 'ok': record['risk'] = 'unknown'
+            record = summarize_smart(json.loads(out), exit_status=code)
+            record.update(device=name, source='local_smartctl')
+            if record['warnings']:
+                errors.append(f'SMART {name}: чтение неполное или неверный формат')
             records.append(record)
-        if not devices: errors.append('smartctl не нашёл доступных устройств.')
-    except (OSError, subprocess.TimeoutExpired, ValueError, KeyError, TypeError):
-        errors.append('SMART недоступен: ошибка чтения, формат или тайм-аут.')
+        except (OSError, subprocess.TimeoutExpired, ValueError, KeyError, TypeError):
+            errors.append(f'SMART {name or "устройство"}: ошибка чтения или тайм-аут')
+            records.append({'device': name, 'risk': 'unknown', 'read_complete': False,
+                            'reasons': [], 'findings': [], 'warnings': ['Не удалось прочитать SMART'],
+                            'source': 'local_smartctl'})
+    if not devices:
+        errors.append('smartctl не нашёл доступных устройств.')
+    if len(devices) > 8:
+        errors.append('Проверены только первые 8 устройств; покрытие неполное.')
     return records, errors
 
 
@@ -141,9 +141,12 @@ $d=Get-CimInstance Win32_DiskDrive;
     except (OSError, ValueError, ET.ParseError, subprocess.TimeoutExpired):
         result['warnings'].append('Ёмкости батареи прочитать не удалось.')
     if not result['batteries']: result['warnings'].append('Паспортная/полная ёмкость батареи недоступна; заряд не используется как износ.')
+    smart_errors = []
     if include_smart:
-        result['smart'], errors = collect_smart()
-        result['warnings'].extend(errors)
+        result['smart'], smart_errors = collect_smart()
+        result['warnings'].extend(smart_errors)
     else: result['warnings'].append('SMART не запрошен.')
     result['warnings'].append('CPU, RAM и GPU: инвентаризация, без стресс-тестов и без процента физического износа.')
+    result['assessment'] = assess_inventory(result['batteries'], result['smart'],
+        smart_complete=include_smart and not smart_errors and len(result['smart']) >= len(result['disks']))
     return result

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NoteHealth · Внутреннее состояние</title>
+<style>
+body{font:16px/1.5 system-ui;color:#143149;background:#f3f7fa;max-width:980px;margin:32px auto;padding:0 16px}section{background:white;border-radius:14px;padding:20px;margin:16px 0}a{color:#006d72}button,input{font:inherit;max-width:100%;box-sizing:border-box}button{background:#006d72;color:white;border:0;border-radius:7px;padding:10px 16px;margin:8px 8px 8px 0;cursor:pointer}button:disabled{opacity:.5}pre{white-space:pre-wrap;overflow-wrap:anywhere}label{display:block}.note{background:#fff3d4;padding:12px;border-radius:8px}.critical{border-left:6px solid #b91c1c}.warning{border-left:6px solid #c78616}h2{font-size:21px}
+</style>
+<nav><a href="/valuation">Оценка цены</a> · <a href="/">Фотоанализ</a> · <a href="/hardware">Короткие нагрузочные тесты</a></nav>
+<h1>Внутреннее состояние ноутбука</h1>
+<p>Потеря ёмкости батареи и признаки риска накопителя. Эта проверка читает сведения и не запускает самотестирование SMART или нагрузочные тесты.</p>
+<section><h2>Проверить этот компьютер</h2>
+<label><input id="smart" type="checkbox"> Читать SMART через установленный smartctl</label>
+<button id="run">Собрать сведения</button><p>Проверяется компьютер, где работает Python-сервер. SMART может потребовать прав доступа; программа не повышает их автоматически.</p></section>
+<section><h2>Разобрать готовый отчёт</h2>
+<p>Если данные собрал другой участник команды, загрузите файл. Импорт заменяет текущий результат и не объединяет сведения разных устройств.</p>
+<label>SMART JSON (до 2 МБ)<input id="smartFile" type="file" accept=".json"></label><button id="importSmart">Разобрать SMART</button>
+<label>Battery report XML (до 2 МБ)<input id="batteryFile" type="file" accept=".xml"></label><button id="importBattery">Разобрать батарею</button>
+<details><summary>Как получить файлы</summary><p>Для батареи в Windows:</p><pre>powercfg /batteryreport /xml /output battery.xml</pre><p>Для диска сначала определите устройство:</p><pre>smartctl --scan</pre><p>Затем сохраните вывод <code>smartctl -a -j ИМЯ_УСТРОЙСТВА</code> в JSON в UTF-8. Устройство выбирайте из результата сканирования; команды самотестирования не нужны.</p></details></section>
+<p id="status" role="status"></p><div id="results" hidden><p id="origin" class="note"></p><div id="summary"></div><section><h2>Ограничения и следующие действия</h2><ul id="notes"></ul><button id="save">Скачать отчёт JSON</button><details><summary>Все полученные показатели</summary><pre id="raw"></pre></details></section></div>
+<script>
+const $=id=>document.getElementById(id);let report=null;
+const riskNames={ok:'В прочитанных показателях нет признаков риска',unknown:'Данных недостаточно',warning:'Есть признаки риска',critical:'Критическое предупреждение'};
+function item(parent,text){const li=document.createElement('li');li.textContent=text;parent.append(li)}
+function card(title,text,level){const section=document.createElement('section'),h=document.createElement('h2'),p=document.createElement('p');h.textContent=title;p.textContent=text;if(['critical','warning'].includes(level))section.className=level;section.append(h,p);$('summary').append(section);return section}
+function render(d){report=d;$('summary').replaceChildren();$('notes').replaceChildren();$('origin').textContent=d.origin?.startsWith('imported')?'Источник: импортированный файл. Это не живая диагностика текущего ноутбука.':'Источник: системные сведения компьютера, на котором запущена программа.';
+ const a=d.assessment;for(const b of a.battery)card('Батарея '+b.battery,b.message+' '+b.note,b.capacity_loss==='high'?'warning':'');if(!a.battery.length)card('Батарея','Данные о ёмкостях отсутствуют. Заряд не подменяет износ.');
+ for(const [i,s] of (d.smart||[]).entries()){const section=card('Накопитель '+(i+1)+(s.model?' · '+s.model:''),riskNames[s.risk]||riskNames.unknown,s.risk);const list=document.createElement('ul');for(const f of s.findings||[])item(list,f.message+' (значение: '+f.value+')');for(const w of s.warnings||[])item(list,w);if(s.percentage_used!==null&&s.percentage_used!==undefined)item(list,'Оценочный использованный ресурс записи: '+s.percentage_used+'%');if(s.temperature_c!==null&&s.temperature_c!==undefined)item(list,'Температура: '+s.temperature_c+' °C — разовое показание');if(s.power_on_hours!==null&&s.power_on_hours!==undefined)item(list,'Наработка: '+s.power_on_hours+' ч — не процент износа');section.append(list)}
+ if(!d.smart?.length)card('Накопители','SMART не получен. Исправность не подтверждена.');for(const note of [...(d.warnings||[]),...a.missing,...a.actions,a.scope])item($('notes'),note);$('raw').textContent=JSON.stringify(d,null,2);$('results').hidden=false}
+async function load(url,options){report=null;$('results').hidden=true;$('status').textContent='Чтение и разбор данных…';for(const id of ['run','importSmart','importBattery'])$(id).disabled=true;try{const r=await fetch(url,options),d=await r.json();if(!r.ok)throw Error(typeof d.detail==='string'?d.detail:JSON.stringify(d.detail));render(d);$('status').textContent='Готово. Ограничения проверки указаны ниже.'}catch(e){$('status').textContent=e.message}finally{for(const id of ['run','importSmart','importBattery'])$(id).disabled=false}}
+$('run').onclick=()=>load('/hardware/inventory?include_smart='+$('smart').checked,{method:'POST'});
+function upload(id,url){const file=$(id).files[0];if(!file){$('status').textContent='Выберите файл';return}const f=new FormData();f.append('file',file);load(url,{method:'POST',body:f})}
+$('importSmart').onclick=()=>upload('smartFile','/hardware/import-smart');$('importBattery').onclick=()=>upload('batteryFile','/hardware/import-battery');
+$('save').onclick=()=>{if(!report)return;const u=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='notehealth-inventory.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+</script></html>
