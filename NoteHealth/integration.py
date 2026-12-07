@@ -19,6 +19,7 @@ from laptop_eval.evidence import EvidenceStore, compare_evidence
 from laptop_eval.catalog_market import catalog_candidates, prepare_comparables
 from laptop_eval.price_agent import advise
 from laptop_eval.drafts import ValuationDraft
+from laptop_eval.print_report import as_html
 import sqlite3
 
 router = APIRouter(tags=['Диагностика и цена'])
@@ -206,4 +207,4 @@ def valuation_report(request: ValuationRequest):
         result['warnings'].append(result['agent']['message'])
     report = make_report(device, result, diagnostics, match_reference(device, ROOT / 'data/reference_specs.json'),
                          request.cosmetic, request.defects, vision, request.battery_wear, request.smart_risk)
-    return {'report': report, 'markdown': as_markdown(report)}
+    return {'report': report, 'markdown': as_markdown(report), 'html': as_html(report)}
