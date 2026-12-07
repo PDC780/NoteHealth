@@ -92,5 +92,7 @@ if __name__=='__main__':
     server=HTTPServer(('127.0.0.1',8765),Handler)
     from transfer import serve
     serve()
-    webbrowser.open('http://127.0.0.1:8765/app')
+    import sys
+    if '--no-browser' not in sys.argv:
+        webbrowser.open('http://127.0.0.1:8765/app')
     server.serve_forever()

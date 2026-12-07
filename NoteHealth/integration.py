@@ -25,6 +25,11 @@ ROOT = Path(__file__).resolve().parent
 evidence_store = EvidenceStore()
 
 
+@router.get('/start', response_class=HTMLResponse)
+def start_page():
+    return (ROOT / 'start.html').read_text(encoding='utf-8')
+
+
 @router.get('/market', response_class=HTMLResponse)
 def market_page():
     return (ROOT / 'market.html').read_text(encoding='utf-8')
