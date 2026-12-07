@@ -80,6 +80,11 @@ def valuation_template():
     return FileResponse(ROOT / 'templates/comparables.csv', media_type='text/csv', filename='comparables.csv')
 
 
+@router.get('/valuation/offers.js')
+def offers_script():
+    return FileResponse(ROOT / 'valuation_offers.js', media_type='text/javascript')
+
+
 @router.get('/inventory', response_class=HTMLResponse)
 def inventory_page():
     return (ROOT / 'inventory.html').read_text(encoding='utf-8')

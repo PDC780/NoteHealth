@@ -21,7 +21,7 @@ def estimate(device, comparables, battery_wear=None, smart_risk='unknown', cosme
     today = today or date.today()
     factors = condition_factors(battery_wear, smart_risk, cosmetic)
     accepted, rejected, seen = [], [], set()
-    for item in comparables:
+    for input_index, item in enumerate(comparables):
         reasons = []
         age = (today - date.fromisoformat(item.observed_at)).days
         url = canonical_url(item.url)
@@ -37,13 +37,13 @@ def estimate(device, comparables, battery_wear=None, smart_risk='unknown', cosme
         if not .5 <= item.storage_gb / device.storage_gb <= 2: reasons.append('Слишком отличается накопитель')
         if url in seen: reasons.append('Повтор ссылки')
         if reasons:
-            rejected.append({'url': item.url, 'reasons': reasons})
+            rejected.append({'input_index': input_index, 'url': item.url, 'reasons': reasons})
             continue
         seen.add(url)
         # Deliberately modest, disclosed coursework heuristics, not a trained model.
         adjustment = max(.85, min(1.15, 1 + .04 * (device.ram_gb / item.ram_gb - 1)
                                  + .06 * (device.storage_gb / item.storage_gb - 1)))
-        accepted.append({**item.to_dict(), 'configuration_factor': round(adjustment, 4),
+        accepted.append({**item.to_dict(), 'input_index': input_index, 'configuration_factor': round(adjustment, 4),
                          'adjusted_price': round(item.price * adjustment, 2)})
     warnings = ['Цены предложений, не завершённых сделок. Коэффициенты учебные, не обучены на рынке.']
     if battery_wear is None: warnings.append('Износ батареи неизвестен; нейтральный множитель не подтверждает исправность.')

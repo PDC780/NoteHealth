@@ -130,6 +130,26 @@ const server=spawn(process.env.NH_PYTHON||'python',['-m','uvicorn','app:app','--
   await page.click('#loadDraft');
   await page.waitForFunction(()=>document.querySelector('#message').textContent.startsWith('Не удалось открыть'));
   assert.equal(await page.inputValue('#model'),'Synthetic Test','Invalid file must not overwrite current inputs');
+  await page.click('#reviewOffers');
+  await page.waitForFunction(()=>document.querySelector('#reviewSummary').textContent.startsWith('Подходят: 1'));
+  await page.locator('#offers [data-action="edit"]').click();
+  await page.fill('#edit_city','Other city');await page.click('#saveOffer');
+  await page.waitForFunction(()=>document.querySelector('#offerEditor').hidden);
+  await page.click('#reviewOffers');
+  await page.waitForFunction(()=>document.querySelector('#reviewSummary').textContent.startsWith('Подходят: 0'));
+  assert((await page.textContent('#offers')).includes('Не совпадает город'));
+  assert((await page.textContent('#offers')).includes('Не проверено пользователем'));
+  await page.locator('#offers [data-action="edit"]').click();
+  await page.fill('#edit_price','0');await page.click('#saveOffer');
+  await page.waitForFunction(()=>document.querySelector('#message').textContent.includes('Цена'));
+  assert(await page.locator('#offerEditor').isVisible());
+  await page.fill('#edit_price','20000');await page.fill('#edit_city','Test City');await page.check('#editVerified');
+  await page.click('#saveOffer');await page.waitForFunction(()=>document.querySelector('#offerEditor').hidden);
+  await page.click('#reviewOffers');await page.waitForFunction(()=>document.querySelector('#reviewSummary').textContent.startsWith('Подходят: 1'));
+  await page.check('#confirmed');await page.click('#calculate');await page.waitForFunction(()=>document.querySelector('#message').textContent.startsWith('Отчёт готов'));
+  await page.locator('#offers [data-action="delete"]').click();
+  assert(await page.locator('#output').isHidden());
+  assert.equal(await page.textContent('#marketMessage'),'Аналогов: 0');
   assert.deepEqual(errors,[]);
   console.log('Browser flows passed: market review/export/import/price, diagnostic evidence, downloads, invalidation, mobile layout.');
  }finally{await browser?.close();server.kill()}
