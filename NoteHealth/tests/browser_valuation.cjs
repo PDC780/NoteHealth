@@ -99,6 +99,23 @@ const server=spawn(process.env.NH_PYTHON||'python',['-m','uvicorn','app:app','--
   await page.check('#confirmed');await page.click('#calculate');
   await page.waitForFunction(()=>document.querySelector('#message').textContent.startsWith('Отчёт готов'));
   assert((await page.textContent('#advertisement')).includes('20,000'));
+  const draftDownload=page.waitForEvent('download');await page.click('#saveDraft');
+  const draftFile=await draftDownload;assert.equal(draftFile.suggestedFilename(),'notehealth-draft.json');
+  const draftChunks=[];for await(const chunk of await draftFile.createReadStream())draftChunks.push(chunk);
+  const draftBuffer=Buffer.concat(draftChunks);
+  await page.fill('#model','Changed laptop');await page.check('#usePriceAgent');
+  await page.setInputFiles('#draftFile',{name:'draft.json',mimeType:'application/json',buffer:draftBuffer});
+  await page.click('#loadDraft');
+  await page.waitForFunction(()=>document.querySelector('#message').textContent.startsWith('Черновик восстановлен'));
+  assert.equal(await page.inputValue('#model'),'Synthetic Test');
+  assert.equal(await page.isChecked('#confirmed'),false);
+  assert.equal(await page.isChecked('#usePriceAgent'),false);
+  assert(await page.locator('#output').isHidden());
+  assert((await page.textContent('#marketMessage')).includes('1'));
+  await page.setInputFiles('#draftFile',{name:'bad.json',mimeType:'application/json',buffer:Buffer.from('{}')});
+  await page.click('#loadDraft');
+  await page.waitForFunction(()=>document.querySelector('#message').textContent.startsWith('Не удалось открыть'));
+  assert.equal(await page.inputValue('#model'),'Synthetic Test','Invalid file must not overwrite current inputs');
   assert.deepEqual(errors,[]);
   console.log('Browser flows passed: market review/export/import/price, diagnostic evidence, downloads, invalidation, mobile layout.');
  }finally{await browser?.close();server.kill()}

@@ -18,11 +18,28 @@ from laptop_eval.health import summarize_smart, assess_inventory
 from laptop_eval.evidence import EvidenceStore, compare_evidence
 from laptop_eval.catalog_market import catalog_candidates, prepare_comparables
 from laptop_eval.price_agent import advise
+from laptop_eval.drafts import ValuationDraft
 import sqlite3
 
 router = APIRouter(tags=['Диагностика и цена'])
 ROOT = Path(__file__).resolve().parent
 evidence_store = EvidenceStore()
+
+
+@router.post('/valuation/draft/validate')
+def validate_draft(draft: ValuationDraft):
+    return draft.model_dump()
+
+
+@router.post('/valuation/draft/import')
+async def import_draft(file: UploadFile = File(...)):
+    try:
+        data = await file.read(2_000_001)
+        if len(data)>2_000_000:
+            raise ValueError('Черновик должен быть не больше 2 МБ')
+        return ValuationDraft.model_validate_json(data.decode('utf-8-sig')).model_dump()
+    except (ValueError,UnicodeError,RecursionError) as exc:
+        raise HTTPException(400,detail='Не удалось открыть черновик: '+str(exc)[:1500]) from exc
 
 
 @router.get('/start', response_class=HTMLResponse)
