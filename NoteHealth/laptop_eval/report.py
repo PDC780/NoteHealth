@@ -10,6 +10,9 @@ PHOTO_CHECKLIST = ['Крышка целиком при рассеянном св
 
 def make_report(device, estimate, diagnostics, reference, cosmetic, defects, vision=None, battery_wear=None, smart_risk='unknown'):
     price = estimate['range']
+    agent_note = ('Ориентир выбран ИИ внутри диапазона расчёта по предоставленным аналогам. '
+                  'Исходный ориентир формулы: '+str(estimate.get('formula_recommended'))+' ₽.\n'
+                  if estimate.get('agent', {}).get('applied') else '')
     if not diagnostics:
         evidence_note = 'Исходный отчёт диагностики не приложен; техническое состояние указано владельцем.'
     elif diagnostics.get('origin') == 'local_system_probe':
@@ -35,6 +38,7 @@ def make_report(device, estimate, diagnostics, reference, cosmetic, defects, vis
             f'SMART: {smart_label}. Полная проверка исправности не проводилась.\n'
             f'{evidence_note}\n'
             + (f'Ориентир цены: {price["recommended"]:,} ₽.\n' if price else 'Цена пока не определена: недостаточно аналогов.\n')
+            + agent_note
             + 'Комплект и условия передачи уточняются. Перед публикацией проверьте все сведения.')
     return {'schema_version': 1, 'created_at': datetime.now(timezone.utc).isoformat(), 'device': asdict(device),
             'diagnostics': diagnostics, 'reference': reference, 'pricing': estimate, 'vision': vision,

@@ -17,6 +17,7 @@ from laptop_eval.diagnostics import parse_battery_xml
 from laptop_eval.health import summarize_smart, assess_inventory
 from laptop_eval.evidence import EvidenceStore, compare_evidence
 from laptop_eval.catalog_market import catalog_candidates, prepare_comparables
+from laptop_eval.price_agent import advise
 import sqlite3
 
 router = APIRouter(tags=['Диагностика и цена'])
@@ -72,6 +73,7 @@ class ValuationRequest(BaseModel):
     photo_confirmed: bool = False
     diagnostic_id: str | None = Field(default=None, pattern=r'^[0-9a-f]{32}$')
     diagnostic_override_reason: str = Field(default='', max_length=1000)
+    use_price_agent: bool = False
 
 
 @router.post('/hardware/inventory')
@@ -174,6 +176,12 @@ def valuation_report(request: ValuationRequest):
     vision = None if request.photo_score is None else {
         'provider': 'local_model_user_confirmed', 'score': request.photo_score,
         'note': 'Балл локальной модели передан и подтверждён пользователем. Категория для цены выбрана отдельно; это не процент износа.'}
+    result['agent'] = advise(result, requested=request.use_price_agent)
+    if result['agent']['applied']:
+        result['formula_recommended'] = result['range']['recommended']
+        result['range']['recommended'] = result['agent']['recommended_price']
+    if request.use_price_agent:
+        result['warnings'].append(result['agent']['message'])
     report = make_report(device, result, diagnostics, match_reference(device, ROOT / 'data/reference_specs.json'),
                          request.cosmetic, request.defects, vision, request.battery_wear, request.smart_risk)
     return {'report': report, 'markdown': as_markdown(report)}

@@ -8,3 +8,4 @@ psutil>=5.9,<8
 
 -r wifi.txt
 requests>=2.32,<3
+python-dotenv>=1,<2
