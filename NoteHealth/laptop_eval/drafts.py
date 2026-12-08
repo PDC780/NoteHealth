@@ -12,7 +12,7 @@ class DraftDevice(BaseModel):
     city: str = ''
     ram_gb: str = ''
     storage_gb: str = ''
-    storage_type: Literal['SSD','HDD','Mixed'] = 'SSD'
+    storage_type: Literal['','SSD','HDD','Mixed'] = ''
 
     @field_validator('ram_gb','storage_gb')
     @classmethod

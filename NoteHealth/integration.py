@@ -21,10 +21,15 @@ from laptop_eval.price_agent import advise
 from laptop_eval.drafts import ValuationDraft
 from laptop_eval.print_report import as_html
 import sqlite3
+from threading import Lock
+from time import monotonic
 
 router = APIRouter(tags=['Диагностика и цена'])
 ROOT = Path(__file__).resolve().parent
 evidence_store = EvidenceStore()
+current_lock = Lock()
+current_id = None
+current_collected = 0.0
 
 
 @router.post('/valuation/draft/validate')
@@ -110,6 +115,22 @@ def inventory(include_smart: bool = False):
     result = collect(include_smart=include_smart)
     result['origin'] = 'local_system_probe'
     return evidence_store.put(result)
+
+
+@router.get('/hardware/current')
+def current_inventory(refresh: bool = False):
+    """Share a read-only local probe across pages for ten minutes. Never reuse imports."""
+    global current_id, current_collected
+    with current_lock:
+        if not refresh and current_id and monotonic() - current_collected < 600:
+            try:
+                return evidence_store.get(current_id)
+            except KeyError:
+                pass
+        result = inventory(include_smart=True)
+        current_id = result['diagnostic_id']
+        current_collected = monotonic()
+        return result
 
 
 @router.get('/hardware/evidence/{diagnostic_id}')

@@ -9,6 +9,7 @@ const server=spawn(process.env.NH_PYTHON||'python',['-m','uvicorn','app:app','--
  try{
   browser=await chromium.launch({channel:process.env.NH_BROWSER_CHANNEL||undefined});
   const page=await browser.newPage();const errors=[];
+  await page.route('**/hardware/current*',route=>route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({detail:'Synthetic unavailable probe'})}));
   page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(15000);
   let ready=false;
   for(let i=0;i<200;i++){
@@ -16,7 +17,8 @@ const server=spawn(process.env.NH_PYTHON||'python',['-m','uvicorn','app:app','--
    catch{await new Promise(r=>setTimeout(r,200))}
   }
   assert(ready,'Server did not start');
-  for(const [id,value] of Object.entries({model:'Synthetic Test',cpu:'Test CPU',gpu:'Test GPU',city:'Test City'}))await page.fill('#'+id,value);
+  for(const [id,value] of Object.entries({model:'Synthetic Test',cpu:'Test CPU',gpu:'Test GPU',city:'Test City',ram_gb:'8',storage_gb:'256'}))await page.fill('#'+id,value);
+  await page.selectOption('#storage_type','SSD');
   await page.check('#confirmed');await page.click('#calculate');
   await page.waitForFunction(()=>document.querySelector('#price').textContent.includes('Недостаточно данных'));
   const date=new Date().toISOString().slice(0,10);
@@ -36,6 +38,7 @@ const server=spawn(process.env.NH_PYTHON||'python',['-m','uvicorn','app:app','--
   await page.setViewportSize({width:390,height:844});
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Mobile horizontal overflow');
   await page.goto('http://127.0.0.1:18080/inventory');
+  await page.getByText('Дополнительно: загрузить готовый отчёт другого компьютера').click();
   const telemetry={smart_status:{passed:true},nvme_smart_health_information_log:{media_errors:3,percentage_used:101}};
   await page.setInputFiles('#smartFile',{name:'synthetic.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(telemetry))});
   await page.click('#importSmart');
@@ -48,13 +51,15 @@ const server=spawn(process.env.NH_PYTHON||'python',['-m','uvicorn','app:app','--
   await page.click('#importBattery');
   await page.waitForFunction(()=>document.querySelector('#summary').textContent.includes('40%'));
   assert((await page.textContent('#summary')).includes('SMART не получен'));
+  await page.getByText('Ограничения, подробные показатели и скачивание отчёта').click();
   const inventoryDownload=page.waitForEvent('download');await page.click('#save');
   assert.equal((await inventoryDownload).suggestedFilename(),'notehealth-inventory.json');
   const linked=await browser.newPage();linked.on('pageerror',e=>errors.push(e.message));
   await linked.goto('http://127.0.0.1:18080'+await page.getAttribute('#useEvidence','href'));
   await linked.waitForFunction(()=>document.querySelector('#evidenceStatus').textContent.startsWith('Приложен импортированный'));
   assert.equal(await linked.inputValue('#battery_wear'),'40');
-  for(const [id,value] of Object.entries({model:'Synthetic Test',cpu:'Test CPU',gpu:'Test GPU',city:'Test City'}))await linked.fill('#'+id,value);
+  for(const [id,value] of Object.entries({model:'Synthetic Test',cpu:'Test CPU',gpu:'Test GPU',city:'Test City',ram_gb:'8',storage_gb:'256'}))await linked.fill('#'+id,value);
+  await linked.selectOption('#storage_type','SSD');
   await linked.fill('#battery_wear','0');await linked.check('#confirmed');await linked.click('#calculate');
   await linked.waitForFunction(()=>document.querySelector('#message').textContent.includes('Укажите причину'));
   await linked.fill('#overrideReason','Батарея заменена после отчёта, нужна повторная диагностика');
@@ -92,7 +97,8 @@ const server=spawn(process.env.NH_PYTHON||'python',['-m','uvicorn','app:app','--
   const reviewedCsv=Buffer.concat(chunks);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Market mobile overflow');
   await page.goto('http://127.0.0.1:18080/valuation');
-  for(const id of ['model','cpu','gpu','city'])await page.fill('#'+id,manual[id]);
+  for(const id of ['model','cpu','gpu','city','ram_gb','storage_gb'])await page.fill('#'+id,manual[id]);
+  await page.selectOption('#storage_type','SSD');
   await page.setInputFiles('#csv',{name:'reviewed.csv',mimeType:'text/csv',buffer:reviewedCsv});await page.click('#import');
   await page.waitForFunction(()=>document.querySelector('#marketMessage').textContent==='Аналогов: 1');
   await page.fill('#battery_wear','0');await page.selectOption('#smart_risk','ok');await page.selectOption('#cosmetic','good');
@@ -113,6 +119,7 @@ const server=spawn(process.env.NH_PYTHON||'python',['-m','uvicorn','app:app','--
   require('node:fs').mkdirSync('work',{recursive:true});
   await printed.screenshot({path:'work/print-report.png'});
   await printed.close();
+  await page.getByText('Продолжить сохранённую оценку / сохранить черновик').click();
   const draftDownload=page.waitForEvent('download');await page.click('#saveDraft');
   const draftFile=await draftDownload;assert.equal(draftFile.suggestedFilename(),'notehealth-draft.json');
   const draftChunks=[];for await(const chunk of await draftFile.createReadStream())draftChunks.push(chunk);
@@ -150,6 +157,35 @@ const server=spawn(process.env.NH_PYTHON||'python',['-m','uvicorn','app:app','--
   await page.locator('#offers [data-action="delete"]').click();
   assert(await page.locator('#output').isHidden());
   assert.equal(await page.textContent('#marketMessage'),'Аналогов: 0');
+  // Synthetic telemetry: successful autofill and late response versus manual edits.
+  await page.setViewportSize({width:1280,height:1000});
+  const sample={collected_at:new Date().toISOString(),model:'Synthetic Laptop',cpu:'Synthetic CPU',ram_gb:16,gpu:['Synthetic GPU'],disks:[{size_gb:512,type:'SSD'}],origin:'local_system_probe',diagnostic_id:'a'.repeat(32),expires_at:'2099-01-01T00:00:00Z',smart:[],assessment:{battery:[{battery:1,wear_percent:30,capacity_loss:'moderate',note:''}],valuation_inputs:{battery_wear:30,smart_risk:'unknown'},missing:[],actions:[],scope:'Synthetic fixture'}};
+  await page.unroute('**/hardware/current*');
+  await page.route('**/hardware/current*',route=>route.fulfill({json:sample}));
+  await page.goto('http://127.0.0.1:18080/valuation');
+  await page.waitForFunction(()=>document.querySelector('#autoStatus').textContent.startsWith('Доступные сведения'));
+  assert.equal(await page.inputValue('#model'),sample.model);
+  assert.equal(await page.inputValue('#storage_gb'),'512');
+  assert.equal(await page.inputValue('#storage_type'),'SSD');
+  assert.equal(await page.inputValue('#battery_wear'),'30');
+  await page.screenshot({path:'work/valuation-simple.png'});
+  await page.goto('http://127.0.0.1:18080/inventory');
+  await page.waitForFunction(()=>!document.querySelector('#results').hidden);
+  assert((await page.textContent('#summary')).includes('70.0%'));
+  assert(!(await page.textContent('#results')).includes('undefined'));
+  assert(!(await page.textContent('#origin')).includes('Invalid Date'));
+  await page.screenshot({path:'work/inventory-simple.png',fullPage:true});
+  await page.goto('http://127.0.0.1:18080/market');
+  await page.waitForFunction(()=>document.querySelector('#query').value==='Synthetic Laptop');
+  await page.screenshot({path:'work/market-simple.png'});
+  await page.unroute('**/hardware/current*');
+  let release,arrived;
+  const gate=new Promise(resolve=>release=resolve),arrival=new Promise(resolve=>arrived=resolve);
+  await page.route('**/hardware/current*',async route=>{arrived();await gate;await route.fulfill({json:sample})});
+  await page.goto('http://127.0.0.1:18080/valuation');await arrival;
+  await page.fill('#model','Manual laptop');release();
+  await page.waitForFunction(()=>document.querySelector('#autoStatus').textContent.includes('Автозаполнение пропущено'));
+  assert.equal(await page.inputValue('#model'),'Manual laptop');
   assert.deepEqual(errors,[]);
   console.log('Browser flows passed: market review/export/import/price, diagnostic evidence, downloads, invalidation, mobile layout.');
  }finally{await browser?.close();server.kill()}
