@@ -142,6 +142,11 @@ $d=Get-CimInstance Win32_DiskDrive;
         result['warnings'].append('Ёмкости батареи прочитать не удалось.')
     if not result['batteries']: result['warnings'].append('Паспортная/полная ёмкость батареи недоступна; заряд не используется как износ.')
     smart_errors = []
+    result['windows_storage'] = []
+    if platform.system() == 'Windows':
+        from .windows_storage import collect_windows_storage
+        result['windows_storage'], storage_errors = collect_windows_storage(run)
+        result['warnings'].extend(storage_errors)
     if include_smart:
         result['smart'], smart_errors = collect_smart()
         result['warnings'].extend(smart_errors)
@@ -149,4 +154,13 @@ $d=Get-CimInstance Win32_DiskDrive;
     result['warnings'].append('CPU, RAM и GPU: инвентаризация, без стресс-тестов и без процента физического износа.')
     result['assessment'] = assess_inventory(result['batteries'], result['smart'],
         smart_complete=include_smart and not smart_errors and len(result['smart']) >= len(result['disks']))
+    # Positive Windows status cannot substitute for complete SMART. Negative
+    # evidence must nevertheless affect the price and the recommended actions.
+    risks = [row['risk'] for row in result['windows_storage']]
+    for risk in ('warning', 'critical'):
+        if risk in risks and result['assessment']['storage_risk'] != 'critical':
+            result['assessment']['storage_risk'] = risk
+            result['assessment']['valuation_inputs']['smart_risk'] = risk
+    if any(risk in ('warning', 'critical') for risk in risks):
+        result['assessment']['actions'].append('Windows сообщает о риске накопителя. Сохраните важные данные на другом носителе и уточните состояние диска; нагрузочные тесты не запускайте.')
     return result

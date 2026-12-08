@@ -159,7 +159,7 @@ const server=spawn(process.env.NH_PYTHON||'python',['-m','uvicorn','app:app','--
   assert.equal(await page.textContent('#marketMessage'),'Аналогов: 0');
   // Synthetic telemetry: successful autofill and late response versus manual edits.
   await page.setViewportSize({width:1280,height:1000});
-  const sample={collected_at:new Date().toISOString(),model:'Synthetic Laptop',cpu:'Synthetic CPU',ram_gb:16,gpu:['Synthetic GPU'],disks:[{size_gb:512,type:'SSD'}],origin:'local_system_probe',diagnostic_id:'a'.repeat(32),expires_at:'2099-01-01T00:00:00Z',smart:[],assessment:{battery:[{battery:1,wear_percent:30,capacity_loss:'moderate',note:''}],valuation_inputs:{battery_wear:30,smart_risk:'unknown'},missing:[],actions:[],scope:'Synthetic fixture'}};
+  const sample={windows_storage:[{model:'Synthetic SSD',size_bytes:1000000000000,risk:'ok',wear:null,counters_unavailable:true,note:'Synthetic Windows status'}],collected_at:new Date().toISOString(),model:'Synthetic Laptop',cpu:'Synthetic CPU',ram_gb:16,gpu:['Synthetic GPU'],disks:[{size_gb:512,type:'SSD'}],origin:'local_system_probe',diagnostic_id:'a'.repeat(32),expires_at:'2099-01-01T00:00:00Z',smart:[],assessment:{battery:[{battery:1,wear_percent:30,capacity_loss:'moderate',note:''}],valuation_inputs:{battery_wear:30,smart_risk:'unknown'},missing:[],actions:[],scope:'Synthetic fixture'}};
   await page.unroute('**/hardware/current*');
   await page.route('**/hardware/current*',route=>route.fulfill({json:sample}));
   await page.goto('http://127.0.0.1:18080/valuation');
@@ -172,6 +172,8 @@ const server=spawn(process.env.NH_PYTHON||'python',['-m','uvicorn','app:app','--
   await page.goto('http://127.0.0.1:18080/inventory');
   await page.waitForFunction(()=>!document.querySelector('#results').hidden);
   assert((await page.textContent('#summary')).includes('70.0%'));
+  assert((await page.textContent('#summary')).includes('Состояние диска · Synthetic SSD'));
+  assert((await page.textContent('#summary')).includes('Подробные счётчики не получены'));
   assert(!(await page.textContent('#results')).includes('undefined'));
   assert(!(await page.textContent('#origin')).includes('Invalid Date'));
   await page.screenshot({path:'work/inventory-simple.png',fullPage:true});
