@@ -3,3 +3,6 @@ __pycache__/
 data/photos/
 data/model.joblib
 *.pyc
+.env
+.env.*
+!.env.example

@@ -81,9 +81,16 @@ const server=spawn(process.env.NH_PYTHON||'python',['-m','uvicorn','app:app','--
   assert(await page.locator('#results').isHidden(),'An invalid import must hide previous results');
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Inventory mobile overflow');
   await page.goto('http://127.0.0.1:18080/market');
+  await page.getByText('Резерв: исторический каталог команды').click();
   await page.locator('#candidates button').first().waitFor();
   await page.locator('#candidates button').first().click();
   assert.equal(await page.inputValue('#observed_at'),'','Catalog collection date must not become verification date');
+  assert.equal(await page.isChecked('#reviewed'),false);
+  await page.route('**/market/online/search',route=>route.fulfill({json:{listings:[{title:'Synthetic API laptop',price:25000,city:'Москва',url:'https://www.avito.ru/test/123',params:'SSD',description:'Synthetic fixture',draft:{model:'',price:25000,url:'https://www.avito.ru/test/123',source:'authorized_import'}}],received_at:new Date().toISOString(),note:'Synthetic provider'}}));
+  await page.fill('#query','Synthetic API laptop');await page.fill('#searchCity','Москва');
+  await page.click('#onlineSearch');await page.locator('#onlineResults button').click();
+  assert.equal(await page.inputValue('#price'),'25000');
+  assert.equal(await page.inputValue('#cpu'),'');
   assert.equal(await page.isChecked('#reviewed'),false);
   await page.click('#new');
   const manual={model:'Synthetic Test',cpu:'Test CPU',gpu:'Test GPU',city:'Test City',ram_gb:'8',storage_gb:'256',price:'20000',url:'https://example.org/synthetic',observed_at:date};

@@ -32,6 +32,26 @@ current_id = None
 current_collected = 0.0
 
 
+class OnlineSearch(BaseModel):
+    query: str = Field(min_length=2, max_length=200)
+    city: str = Field(min_length=2, max_length=100)
+
+
+@router.get('/market/online/status')
+def online_status():
+    from laptop_eval.apish import api_key
+    return {'configured': bool(api_key()), 'provider': 'API.SH'}
+
+
+@router.post('/market/online/search')
+def online_search(request: OnlineSearch):
+    from laptop_eval.apish import search, SearchError
+    try:
+        return search(request.query, request.city)
+    except SearchError as exc:
+        raise HTTPException(400, detail=str(exc)) from None
+
+
 @router.post('/valuation/draft/validate')
 def validate_draft(draft: ValuationDraft):
     return draft.model_dump()
@@ -195,7 +215,7 @@ def valuation(request: ValuationRequest):
     try:
         result = estimate(Device(**request.device), [Comparable(**x) for x in request.comparables],
                           request.battery_wear, request.smart_risk, request.cosmetic)
-        result['provenance'] = 'Аналоги введены пользователем. Автоматическое получение цен Авито не выполнялось.'
+        result['provenance'] = 'Аналоги подтверждены пользователем после ручного ввода или импорта. Источник каждой строки указан в source; подтверждение не гарантирует достоверность объявления.'
         return result
     except (TypeError, ValueError) as exc:
         raise HTTPException(400, detail=str(exc)) from exc

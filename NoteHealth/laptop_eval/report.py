@@ -45,7 +45,7 @@ def make_report(device, estimate, diagnostics, reference, cosmetic, defects, vis
             'diagnostic_provenance': evidence_note,
             'confirmed_condition': {'cosmetic': cosmetic, 'battery_wear': battery_wear, 'smart_risk': smart_risk, 'defects': defects},
             'photo_checklist': PHOTO_CHECKLIST, 'advertisement': text,
-            'market_provenance': 'Введённые пользователем/импортированные аналоги; ссылки автоматически не проверялись. Прямое получение данных Авито не выполнялось.'}
+            'market_provenance': 'Подтверждённые пользователем аналоги после ручного ввода или импорта, в том числе из стороннего поискового API. Прямое получение через официальный API Авито не используется. Достоверность сведений продавца не гарантируется.'}
 
 
 def as_json(report):
