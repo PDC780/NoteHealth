@@ -17,6 +17,7 @@ const server=spawn(process.env.NH_PYTHON||'python',['-m','uvicorn','app:app','--
    catch{await new Promise(r=>setTimeout(r,200))}
   }
   assert(ready,'Server did not start');
+  await page.locator('#comparisonDetails').evaluate(el=>el.open=true);
   for(const [id,value] of Object.entries({model:'Synthetic Test',cpu:'Test CPU',gpu:'Test GPU',city:'Test City',ram_gb:'8',storage_gb:'256'}))await page.fill('#'+id,value);
   await page.selectOption('#storage_type','SSD');
   await page.check('#confirmed');await page.click('#calculate');
@@ -97,6 +98,7 @@ const server=spawn(process.env.NH_PYTHON||'python',['-m','uvicorn','app:app','--
   const reviewedCsv=Buffer.concat(chunks);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Market mobile overflow');
   await page.goto('http://127.0.0.1:18080/valuation');
+  await page.locator('#comparisonDetails').evaluate(el=>el.open=true);
   for(const id of ['model','cpu','gpu','city','ram_gb','storage_gb'])await page.fill('#'+id,manual[id]);
   await page.selectOption('#storage_type','SSD');
   await page.setInputFiles('#csv',{name:'reviewed.csv',mimeType:'text/csv',buffer:reviewedCsv});await page.click('#import');
@@ -163,6 +165,7 @@ const server=spawn(process.env.NH_PYTHON||'python',['-m','uvicorn','app:app','--
   await page.unroute('**/hardware/current*');
   await page.route('**/hardware/current*',route=>route.fulfill({json:sample}));
   await page.goto('http://127.0.0.1:18080/valuation');
+  await page.locator('#comparisonDetails').evaluate(el=>el.open=true);
   await page.waitForFunction(()=>document.querySelector('#autoStatus').textContent.startsWith('Доступные сведения'));
   assert.equal(await page.inputValue('#model'),sample.model);
   assert.equal(await page.inputValue('#storage_gb'),'512');
@@ -188,6 +191,27 @@ const server=spawn(process.env.NH_PYTHON||'python',['-m','uvicorn','app:app','--
   await page.fill('#model','Manual laptop');release();
   await page.waitForFunction(()=>document.querySelector('#autoStatus').textContent.includes('Автозаполнение пропущено'));
   assert.equal(await page.inputValue('#model'),'Manual laptop');
+  await page.locator('#marketDetails summary').click();
+  const marketFrame=page.frameLocator('#marketFrame');
+  await marketFrame.locator('#new').click();
+  for(const [id,value] of Object.entries(manual))await marketFrame.locator('#'+id).fill(value);
+  await marketFrame.locator('#storage_type').selectOption('SSD');
+  await marketFrame.locator('#source').selectOption('authorized_import');
+  await marketFrame.locator('#reviewed').check();await marketFrame.locator('#add').click();
+  await marketFrame.locator('#exportStatus').filter({hasText:'Подготовлено аналогов: 1'}).waitFor();
+  await marketFrame.locator('#transfer').click();
+  await page.waitForFunction(()=>document.querySelector('#marketMessage').textContent==='Аналогов: 1');
+  assert.equal(await page.locator('#marketDetails').evaluate(el=>el.open),false);
+  assert.equal(await page.locator('#comparisonDetails').evaluate(el=>el.open),true);
+  await page.goto('http://127.0.0.1:18080/start');
+  assert.equal(await page.locator('.grid article').count(),3);
+  assert.equal(await page.locator('.grid a[href="/market"]').count(),0);
+  await page.screenshot({path:'work/start-three-sections.png'});
+  await page.goto('http://127.0.0.1:18080/inventory');
+  await page.locator('#shortTests summary').click();
+  const testsFrame=page.frameLocator('#shortTests iframe');
+  await testsFrame.locator('#start').waitFor();
+  assert.equal(await testsFrame.locator('#state').textContent(),'');
   assert.deepEqual(errors,[]);
   console.log('Browser flows passed: market review/export/import/price, diagnostic evidence, downloads, invalidation, mobile layout.');
  }finally{await browser?.close();server.kill()}

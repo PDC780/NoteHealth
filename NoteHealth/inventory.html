@@ -4,12 +4,13 @@
 <style>
 body{font:16px/1.5 system-ui;color:#143149;background:#f3f7fa;max-width:980px;margin:32px auto;padding:0 16px}section{background:white;border-radius:14px;padding:20px;margin:16px 0}a{color:#006d72}button,input{font:inherit;max-width:100%;box-sizing:border-box}button{background:#006d72;color:white;border:0;border-radius:7px;padding:10px 16px;margin:8px 8px 8px 0;cursor:pointer}button:disabled{opacity:.5}pre{white-space:pre-wrap;overflow-wrap:anywhere}label{display:block}.note{background:#fff3d4;padding:12px;border-radius:8px}.critical{border-left:6px solid #b91c1c}.warning{border-left:6px solid #c78616}h2{font-size:21px}summary{cursor:pointer;padding:10px 0;font-weight:600}body{overflow-wrap:anywhere}
 </style>
-<nav><a href="/valuation">Оценка цены</a> · <a href="/">Фотоанализ</a> · <a href="/hardware">Короткие нагрузочные тесты</a></nav>
+<nav><a href="/start">Главная</a> · <a href="/inventory">Внутреннее состояние</a> · <a href="/">Внешнее состояние</a> · <a href="/valuation">Цена и объявление</a></nav>
 <h1>Внутреннее состояние ноутбука</h1>
 <p>Сведения собираются автоматически. Ниже — что установлено, что удалось проверить и что делать дальше. Нагрузочные тесты не запускаются. Проверка дисков только читает показатели: файлы не удаляются, тестовые данные на диск не записываются.</p>
 <p>Проверяется компьютер, на котором запущена программа. При открытии с телефона это по-прежнему компьютер с Python-сервером.</p>
 <button id="run">Обновить диагностику</button>
 <p id="status" role="status" aria-live="polite"></p><div id="results" hidden><p id="origin"></p><div id="summary"></div><section><h2>Что дальше</h2><a id="useEvidence">Оценить цену с этими характеристиками →</a><p>Характеристики и результат проверки будут перенесены в оценку цены.</p><details><summary>Ограничения, подробные показатели и скачивание отчёта</summary><ul id="notes"></ul><button id="save">Скачать отчёт JSON</button><pre id="raw"></pre></details></section></div>
+<section><h2>Дополнительные короткие тесты</h2><p>Необязательная проверка процессора, копирования памяти и чтения/записи собственного временного файла. Временно создаёт нагрузку; это отдельный режим, а не чтение SMART. При предупреждениях о диске сначала сохраните важные данные.</p><details id="shortTests"><summary>Открыть короткие тесты внутри диагностики</summary><iframe title="Короткие тесты ноутбука" style="width:100%;height:650px;border:0" data-src="/hardware"></iframe></details></section>
 <details><summary>Дополнительно: загрузить готовый отчёт другого компьютера</summary>
 <section><h2>Разобрать готовый отчёт</h2>
 <p>Если данные собрал другой участник команды, загрузите файл. Импорт заменяет текущий результат и не объединяет сведения разных устройств.</p>
@@ -35,6 +36,7 @@ function render(d){report=d;$('useEvidence').href='/valuation#diagnostics='+enco
 async function load(url,options){report=null;$('results').hidden=true;$('status').textContent='Чтение и разбор данных…';for(const id of ['run','importSmart','importBattery'])$(id).disabled=true;try{const r=await fetch(url,options),d=await r.json();if(!r.ok)throw Error(typeof d.detail==='string'?d.detail:JSON.stringify(d.detail));render(d);$('status').textContent='Готово. Ограничения проверки указаны ниже.'}catch(e){$('status').textContent='Не удалось получить сведения. Нажмите «Обновить диагностику» или загрузите готовый отчёт. '+e.message}finally{for(const id of ['run','importSmart','importBattery'])$(id).disabled=false}}
 $('run').onclick=()=>load('/hardware/current?refresh=true');
 load('/hardware/current');
+$('shortTests').ontoggle=()=>{const f=$('shortTests').querySelector('iframe');if($('shortTests').open&&!f.src)f.src=f.dataset.src};
 function upload(id,url){const file=$(id).files[0];if(!file){$('status').textContent='Выберите файл';return}const f=new FormData();f.append('file',file);load(url,{method:'POST',body:f})}
 $('importSmart').onclick=()=>upload('smartFile','/hardware/import-smart');$('importBattery').onclick=()=>upload('batteryFile','/hardware/import-battery');
 $('save').onclick=()=>{if(!report)return;const u=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='notehealth-inventory.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};

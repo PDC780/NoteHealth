@@ -53,5 +53,8 @@ def test_start_page_links():
     with TestClient(app) as client:
         response=client.get('/start')
         assert response.status_code==200
-        for path in ['/inventory','/market','/valuation','/hardware']:
+        for path in ['/inventory','/','/valuation']:
             assert f'href="{path}"' in response.text
+        assert 'href="/market"' not in response.text
+        assert 'href="/hardware"' not in response.text
+        assert response.text.count('<article>') == 3

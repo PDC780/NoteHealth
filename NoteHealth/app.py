@@ -147,7 +147,7 @@ def predict(photos, views):
 def home():
     return """<!doctype html><html lang='ru'><meta charset='utf-8'><title>Состояние ноутбука</title>
 <style>body{font:16px system-ui;max-width:760px;margin:40px auto;padding:0 16px;line-height:1.5}label{display:block;margin:12px 0}button{padding:10px 18px}pre{white-space:pre-wrap;background:#f2f2f2;padding:16px}</style>
-<a href="http://127.0.0.1:8765/">Каталог (запустите viewer.py)</a> · <a href="/hardware">Диагностика</a> · <a href="/inventory">Батарея и SMART</a> · <a href="/valuation">Оценка цены</a> · <a href="/docs">API</a><h1>Оценка внешнего состояния ноутбука</h1><p>Загрузите фотографии и выберите ракурс каждого снимка.</p>
+<nav><a href="/start">Главная</a> · <a href="/inventory">Внутреннее состояние</a> · <a href="/">Внешнее состояние</a> · <a href="/valuation">Цена и объявление</a></nav><h1>Оценка внешнего состояния ноутбука</h1><p>Загрузите фотографии и выберите ракурс каждого снимка.</p>
 <div id='rows'></div><button onclick='add()'>Добавить фото</button> <button onclick='send()'>Оценить</button><pre id='result'></pre>
 <script>const rows=document.getElementById('rows');function add(){let d=document.createElement('label');d.innerHTML='<input type="file" accept="image/jpeg,image/png,image/webp"> <select><option value="lid">Крышка</option><option value="keyboard">Клавиатура</option><option value="screen">Экран</option><option value="ports">Порты</option><option value="bottom">Низ</option><option value="damage">Повреждение</option><option value="other">Другое</option></select>';rows.append(d)}add();async function send(){let f=new FormData();for(let d of rows.children){let file=d.querySelector('input').files[0];if(file){f.append('photos',file);f.append('views',d.querySelector('select').value)}}let r=await fetch('/predict',{method:'POST',body:f});document.getElementById('result').textContent=JSON.stringify(await r.json(),null,2)}</script></html>"""
 
@@ -183,7 +183,7 @@ if __name__ == "__main__":
 def hardware_page():
     return """<!doctype html><html lang='ru'><meta charset='utf-8'><title>Диагностика ноутбука</title>
 <style>body{font:16px system-ui;max-width:900px;margin:32px auto;padding:0 16px;line-height:1.5}button{padding:10px 18px;font:inherit}table{border-collapse:collapse;width:100%;margin-top:20px}td,th{border-bottom:1px solid #ddd;padding:8px;text-align:left}small{color:#555}pre{white-space:pre-wrap;background:#f4f4f4;padding:12px}</style>
-<h1>Аппаратная диагностика</h1><p>Локальные короткие тесты CPU, памяти и накопителя. Проверка занимает около 10 секунд и временно нагружает ноутбук. Измерения выполняются на компьютере, где запущен сервер.</p>
+<p><a href="/inventory" target="_top">← Внутреннее состояние</a></p><h1>Короткие тесты</h1><p>Локальные короткие тесты CPU, памяти и накопителя. Проверка занимает около 10 секунд и временно нагружает ноутбук. Измерения выполняются на компьютере, где запущен сервер.</p>
 <button id='start'>Начать проверку</button> <button id='save' hidden>Скачать JSON</button><p id='state'></p><div id='result'></div>
 <script>
 let report;const state=document.getElementById('state'),out=document.getElementById('result');
