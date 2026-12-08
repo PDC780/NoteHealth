@@ -34,7 +34,7 @@ def interpret(row):
             'media_type': row.get('media_type'), 'health': health, 'risk': risk,
             **values, 'counters_unavailable': row.get('counters_unavailable', True),
             'source': 'Windows Storage API',
-            'note': 'Статус Windows — ограниченная проверка. Полное чтение SMART и проверка всей поверхности не выполнены.'}
+            'note': 'Статус Windows — ограниченная проверка. Сам по себе он не заменяет подробные показатели SMART или проверку поверхности.'}
 
 
 def collect_windows_storage(run):

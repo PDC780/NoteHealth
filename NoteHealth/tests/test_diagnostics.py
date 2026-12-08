@@ -54,7 +54,7 @@ def test_malformed_fields_do_not_pass(payload):
 
 
 def test_one_failed_probe_does_not_skip_other_disks(monkeypatch):
-    monkeypatch.setattr(diagnostics.shutil, 'which', lambda _: 'smartctl')
+    monkeypatch.setattr(diagnostics, 'find_smartctl', lambda: 'smartctl')
     calls = []
     def fake(args, timeout=20):
         calls.append(args)
@@ -73,7 +73,7 @@ def test_one_failed_probe_does_not_skip_other_disks(monkeypatch):
 
 
 def test_smart_unavailable_is_not_healthy(monkeypatch):
-    monkeypatch.setattr(diagnostics.shutil, 'which', lambda _: None)
+    monkeypatch.setattr(diagnostics, 'find_smartctl', lambda: None)
     records, errors = diagnostics.collect_smart()
     assert records == [] and errors
     assert assess_inventory([], records)['storage_risk'] == 'unknown'

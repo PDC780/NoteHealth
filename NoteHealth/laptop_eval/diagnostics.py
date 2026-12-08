@@ -45,10 +45,11 @@ def parse_battery_xml(text):
 
 # Public import retained for existing callers.
 from .health import summarize_smart, assess_inventory
+from .smartctl_setup import find_smartctl
 
 
 def collect_smart():
-    exe = shutil.which('smartctl')
+    exe = find_smartctl()
     if not exe:
         return [], ['smartctl не установлен или отсутствует в PATH. SMART недоступен.']
     records, errors = [], []
