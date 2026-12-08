@@ -6,6 +6,13 @@ import pytest
 from scripts.package_source import included, create_package
 
 
+def test_unpacked_copy_cannot_use_an_unrelated_parent_repository(monkeypatch, tmp_path):
+    from scripts import package_source
+    monkeypatch.setattr(package_source, 'REPO', tmp_path)
+    with pytest.raises(ValueError, match='Git-копии'):
+        package_source.main()
+
+
 @pytest.mark.parametrize('name', ['NoteHealth/.env', 'NoteHealth/.env.local', 'NoteHealth/work/secret.txt',
     'NoteHealth/.venv/file', 'NoteHealth/data/model.joblib', 'NoteHealth-Final.zip', '../README.md',
     '/README.md', 'NoteHealth/FILE-MANIFEST.json', 'OtherProject/file.py', 'NoteHealth/../secret'])

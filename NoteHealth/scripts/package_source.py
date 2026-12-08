@@ -46,6 +46,8 @@ def create_package(archive_bytes, commit, output):
 
 
 def main():
+    if not (REPO / '.git').exists():
+        raise ValueError('Сборка требует Git-копии проекта, а не распакованного архива. Для запуска приложения используйте Start-All.cmd.')
     commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=REPO, text=True).strip()
     archive = subprocess.check_output(['git', 'archive', '--format=zip', 'HEAD', 'NoteHealth', 'README.md', '.gitignore'], cwd=REPO)
     output = REPO / 'NoteHealth/work/dist' / f'NoteHealth-source-{commit[:8]}.zip'
