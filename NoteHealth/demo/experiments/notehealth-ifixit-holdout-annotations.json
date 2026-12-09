@@ -1,0 +1,82 @@
+[
+  {
+    "case": "legion-exposed-d",
+    "laptop_id": "ifixit-114878",
+    "defects": [
+      {
+        "box": [
+          0.439,
+          0.368,
+          0.555,
+          0.535
+        ],
+        "kind": "missing_key"
+      }
+    ],
+    "source": "https://www.ifixit.com/Guide/Lenovo+Legion+Y520-15IKBN+Keyboard+Keycap+Replacement/114878",
+    "attribution": "Kaylea",
+    "license": "CC BY-NC-SA 3.0"
+  },
+  {
+    "case": "thinkpad-exposed-z",
+    "laptop_id": "ifixit-140548",
+    "defects": [
+      {
+        "box": [
+          0.369,
+          0.291,
+          0.563,
+          0.581
+        ],
+        "kind": "missing_key"
+      }
+    ],
+    "source": "https://www.ifixit.com/Guide/Lenovo+Thinkpad+Keyboard+Cleaning/140548",
+    "attribution": "Philip Le Riche",
+    "license": "CC BY-NC-SA 3.0"
+  },
+  {
+    "case": "inspiron-exposed-ctrl",
+    "laptop_id": "ifixit-159949",
+    "defects": [
+      {
+        "box": [
+          0.332,
+          0.336,
+          0.732,
+          0.623
+        ],
+        "kind": "missing_key"
+      }
+    ],
+    "source": "https://www.ifixit.com/Guide/Dell+Inspiron+14-5415+Key+Replacement/159949",
+    "attribution": "Justin Robles",
+    "license": "CC BY-NC-SA 3.0"
+  },
+  {
+    "case": "inspiron-intact-ctrl",
+    "laptop_id": "ifixit-159949",
+    "defects": [],
+    "source": "https://www.ifixit.com/Guide/Dell+Inspiron+14-5415+Key+Replacement/159949",
+    "attribution": "Justin Robles",
+    "license": "CC BY-NC-SA 3.0"
+  },
+  {
+    "case": "gateway-exposed-g",
+    "laptop_id": "ifixit-61812",
+    "defects": [
+      {
+        "box": [
+          0.4,
+          0.4,
+          0.58,
+          0.59
+        ],
+        "kind": "missing_key"
+      }
+    ],
+    "source": "https://www.ifixit.com/Guide/Keyboard+Keys+Replacement+Guide/61812",
+    "attribution": "Steven Park",
+    "license": "CC BY-NC-SA 3.0"
+  }
+]

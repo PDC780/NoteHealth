@@ -1,0 +1,358 @@
+[
+  {
+    "case": "commons-removed",
+    "laptop_id": "commons-removed",
+    "split": "train",
+    "defects": [
+      {
+        "kind": "missing_key",
+        "box": [
+          0.218,
+          0.37733333333333335,
+          0.369,
+          0.5333333333333333
+        ]
+      },
+      {
+        "kind": "missing_key",
+        "box": [
+          0.376,
+          0.456,
+          0.546,
+          0.624
+        ]
+      },
+      {
+        "kind": "missing_key",
+        "box": [
+          0.562,
+          0.548,
+          0.778,
+          0.7546666666666667
+        ]
+      },
+      {
+        "kind": "missing_key",
+        "box": [
+          0.611,
+          0.3546666666666667,
+          0.769,
+          0.48
+        ]
+      },
+      {
+        "kind": "missing_key",
+        "box": [
+          0.755,
+          0.2773333333333333,
+          0.86,
+          0.38666666666666666
+        ]
+      },
+      {
+        "kind": "missing_key",
+        "box": [
+          0.834,
+          0.4266666666666667,
+          0.999,
+          0.5946666666666667
+        ]
+      }
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:Laptop_keyboard_with_its_keys_removed_for_cleaning.jpg",
+    "training_basis": "Open Commons photo, see source file for attribution and license"
+  },
+  {
+    "case": "commons-acer",
+    "laptop_id": "commons-acer",
+    "split": "train",
+    "defects": [],
+    "source": "https://commons.wikimedia.org/wiki/File:Acer_Extensa_5235_laptop-2891.jpg",
+    "training_basis": "Open Commons photo, see source file for attribution and license"
+  },
+  {
+    "case": "held-out-user-backspace",
+    "laptop_id": "user-laptop",
+    "split": "test",
+    "defects": [
+      {
+        "kind": "missing_key",
+        "box": [
+          0.6625,
+          0.57265625,
+          0.7152777777777778,
+          0.59375
+        ]
+      }
+    ]
+  },
+  {
+    "case": "104944776",
+    "laptop_id": "104944776",
+    "split": "train",
+    "defects": [
+      {
+        "kind": "housing_damage",
+        "box": [
+          0.44,
+          0.29,
+          0.71,
+          0.76
+        ]
+      }
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:MacBook_Pro_2008_hinges.png",
+    "training_basis": "Open Commons photo, see source file for attribution and license"
+  },
+  {
+    "case": "122438248",
+    "laptop_id": "122438248",
+    "split": "train",
+    "defects": [
+      {
+        "kind": "housing_damage",
+        "box": [
+          0.3170731707317073,
+          0.19155844155844157,
+          0.5926829268292683,
+          0.4707792207792208
+        ]
+      },
+      {
+        "kind": "housing_damage",
+        "box": [
+          0.7146341463414634,
+          0.32792207792207795,
+          0.9048780487804878,
+          0.5357142857142857
+        ]
+      }
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:Damaged_laptop_20220826_045645.jpg",
+    "training_basis": "Open Commons photo, see source file for attribution and license"
+  },
+  {
+    "case": "109673152",
+    "laptop_id": "109673152",
+    "split": "train",
+    "defects": [],
+    "source": "https://commons.wikimedia.org/wiki/File:Snap!_-_Macbook_Down.jpg",
+    "training_basis": "Open Commons photo, see source file for attribution and license"
+  },
+  {
+    "case": "67590981",
+    "laptop_id": "67590981",
+    "split": "test",
+    "defects": [
+      {
+        "kind": "housing_damage",
+        "box": [
+          0.5390243902439025,
+          0.7435064935064936,
+          0.7536585365853659,
+          0.8831168831168831
+        ]
+      },
+      {
+        "kind": "housing_damage",
+        "box": [
+          0.1878048780487805,
+          0.672077922077922,
+          0.3878048780487805,
+          0.8116883116883117
+        ]
+      },
+      {
+        "kind": "screen_crack",
+        "box": [
+          0.12,
+          0.2,
+          0.55,
+          0.65
+        ]
+      }
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:Broken_laptop_20180322.jpg"
+  },
+  {
+    "case": "202558705",
+    "laptop_id": "202558705",
+    "split": "test",
+    "defects": [],
+    "source": "https://commons.wikimedia.org/wiki/File:Black_Dell_Latitude_5480.jpg"
+  },
+  {
+    "case": "dell-exposed-sockets",
+    "laptop_id": "ntsb-cen16fa224-dell",
+    "split": "train",
+    "defects": [
+      {
+        "kind": "missing_key",
+        "box": [
+          0.228,
+          0.299,
+          0.266,
+          0.343
+        ]
+      },
+      {
+        "kind": "missing_key",
+        "box": [
+          0.182,
+          0.39,
+          0.246,
+          0.446
+        ]
+      },
+      {
+        "kind": "missing_key",
+        "box": [
+          0.179,
+          0.447,
+          0.242,
+          0.506
+        ]
+      },
+      {
+        "kind": "missing_key",
+        "box": [
+          0.177,
+          0.51,
+          0.28,
+          0.565
+        ]
+      },
+      {
+        "kind": "missing_key",
+        "box": [
+          0.286,
+          0.511,
+          0.33,
+          0.567
+        ]
+      },
+      {
+        "kind": "missing_key",
+        "box": [
+          0.795,
+          0.451,
+          0.877,
+          0.503
+        ]
+      },
+      {
+        "kind": "missing_key",
+        "box": [
+          0.757,
+          0.508,
+          0.88,
+          0.565
+        ]
+      }
+    ],
+    "source": "https://data.ntsb.gov/Docket/Document/docBLOB?FileExtension=.PDF&ID=40472641#page=2",
+    "training_basis": "NTSB Vehicle Recorder Division photograph in public report, no external credit"
+  },
+  {
+    "case": "flickr-backspace-socket",
+    "laptop_id": "flickr-homemade-backspace",
+    "split": "train",
+    "defects": [
+      {
+        "kind": "missing_key",
+        "box": [
+          0.31,
+          0.23,
+          0.47,
+          0.44
+        ]
+      }
+    ],
+    "source": "https://www.flickr.com/photos/60167034@N00/271578559",
+    "training_basis": "arvindgrover / CC BY-SA 2.0"
+  },
+  {
+    "case": "translucent-wasd",
+    "laptop_id": "translucent-wasd",
+    "split": "train",
+    "defects": [],
+    "source": "https://commons.wikimedia.org/w/index.php?curid=112212314",
+    "training_basis": "D-Kuru / https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "case": "bright-edges",
+    "laptop_id": "bright-edges",
+    "split": "train",
+    "defects": [],
+    "source": "https://www.flickr.com/photos/24034951@N00/3997730524",
+    "training_basis": "Remko van Dokkum / https://creativecommons.org/licenses/by/2.0/"
+  },
+  {
+    "case": "red-backlight",
+    "laptop_id": "red-backlight",
+    "split": "test",
+    "defects": [],
+    "source": "https://www.flickr.com/photos/36402048@N03/15764857614",
+    "training_basis": "KateTheC / https://creativecommons.org/licenses/by/2.0/"
+  },
+  {
+    "case": "cracked-samsung",
+    "laptop_id": "cracked-samsung",
+    "split": "train",
+    "defects": [
+      {
+        "kind": "screen_crack",
+        "box": [
+          0.12,
+          0.15,
+          0.95,
+          0.75
+        ]
+      }
+    ],
+    "source": "https://www.flickr.com/photos/31442459@N00/9591701199",
+    "training_basis": "Wesley Fryer / https://creativecommons.org/licenses/by/2.0/"
+  },
+  {
+    "case": "ideapad-backlight",
+    "laptop_id": "commons-ideapad-520",
+    "split": "test",
+    "defects": [],
+    "source": "https://commons.wikimedia.org/wiki/File:Lenovo_Ideapad_520_key_board.jpg"
+  },
+  {
+    "case": "demo-broken-screen",
+    "laptop_id": "commons-demo-broken-screen",
+    "split": "train",
+    "defects": [
+      {
+        "kind": "screen_crack",
+        "box": [
+          0.12,
+          0.08,
+          0.74,
+          0.52
+        ]
+      }
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:Brokenlaptop.png",
+    "training_basis": "Bahamut0013 / public domain"
+  },
+  {
+    "case": "held-out-cracked-display",
+    "laptop_id": "commons-42200748",
+    "split": "test",
+    "defects": [
+      {
+        "kind": "screen_crack",
+        "box": [
+          0.11,
+          0.08,
+          0.92,
+          0.78
+        ]
+      }
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:2006_broken_laptop_computer_237398638.jpg"
+  }
+]

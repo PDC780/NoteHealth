@@ -1,0 +1,380 @@
+{
+  "focus": {
+    "tiled": {
+      "0.05": {
+        "backspace": {
+          "found": 0,
+          "missed": 1,
+          "false_positives": 24
+        },
+        "totals": {
+          "found": 2,
+          "missed": 3,
+          "false_positives": 78
+        }
+      },
+      "0.1": {
+        "backspace": {
+          "found": 0,
+          "missed": 1,
+          "false_positives": 10
+        },
+        "totals": {
+          "found": 2,
+          "missed": 3,
+          "false_positives": 24
+        }
+      },
+      "0.15": {
+        "backspace": {
+          "found": 0,
+          "missed": 1,
+          "false_positives": 2
+        },
+        "totals": {
+          "found": 2,
+          "missed": 3,
+          "false_positives": 6
+        }
+      },
+      "0.2": {
+        "backspace": {
+          "found": 0,
+          "missed": 1,
+          "false_positives": 2
+        },
+        "totals": {
+          "found": 2,
+          "missed": 3,
+          "false_positives": 2
+        }
+      },
+      "0.25": {
+        "backspace": {
+          "found": 0,
+          "missed": 1,
+          "false_positives": 2
+        },
+        "totals": {
+          "found": 1,
+          "missed": 4,
+          "false_positives": 2
+        }
+      }
+    },
+    "full": {
+      "0.05": {
+        "backspace": {
+          "found": 0,
+          "missed": 1,
+          "false_positives": 4
+        },
+        "totals": {
+          "found": 2,
+          "missed": 3,
+          "false_positives": 20
+        }
+      },
+      "0.1": {
+        "backspace": {
+          "found": 0,
+          "missed": 1,
+          "false_positives": 1
+        },
+        "totals": {
+          "found": 2,
+          "missed": 3,
+          "false_positives": 5
+        }
+      },
+      "0.15": {
+        "backspace": {
+          "found": 0,
+          "missed": 1,
+          "false_positives": 0
+        },
+        "totals": {
+          "found": 1,
+          "missed": 4,
+          "false_positives": 1
+        }
+      },
+      "0.2": {
+        "backspace": {
+          "found": 0,
+          "missed": 1,
+          "false_positives": 0
+        },
+        "totals": {
+          "found": 1,
+          "missed": 4,
+          "false_positives": 0
+        }
+      },
+      "0.25": {
+        "backspace": {
+          "found": 0,
+          "missed": 1,
+          "false_positives": 0
+        },
+        "totals": {
+          "found": 0,
+          "missed": 5,
+          "false_positives": 0
+        }
+      }
+    }
+  },
+  "round4": {
+    "tiled": {
+      "0.05": {
+        "backspace": {
+          "found": 0,
+          "missed": 1,
+          "false_positives": 25
+        },
+        "totals": {
+          "found": 2,
+          "missed": 3,
+          "false_positives": 97
+        }
+      },
+      "0.1": {
+        "backspace": {
+          "found": 0,
+          "missed": 1,
+          "false_positives": 5
+        },
+        "totals": {
+          "found": 2,
+          "missed": 3,
+          "false_positives": 20
+        }
+      },
+      "0.15": {
+        "backspace": {
+          "found": 0,
+          "missed": 1,
+          "false_positives": 3
+        },
+        "totals": {
+          "found": 1,
+          "missed": 4,
+          "false_positives": 5
+        }
+      },
+      "0.2": {
+        "backspace": {
+          "found": 0,
+          "missed": 1,
+          "false_positives": 0
+        },
+        "totals": {
+          "found": 1,
+          "missed": 4,
+          "false_positives": 0
+        }
+      },
+      "0.25": {
+        "backspace": {
+          "found": 0,
+          "missed": 1,
+          "false_positives": 0
+        },
+        "totals": {
+          "found": 0,
+          "missed": 5,
+          "false_positives": 0
+        }
+      }
+    },
+    "full": {
+      "0.05": {
+        "backspace": {
+          "found": 0,
+          "missed": 1,
+          "false_positives": 3
+        },
+        "totals": {
+          "found": 2,
+          "missed": 3,
+          "false_positives": 22
+        }
+      },
+      "0.1": {
+        "backspace": {
+          "found": 0,
+          "missed": 1,
+          "false_positives": 0
+        },
+        "totals": {
+          "found": 2,
+          "missed": 3,
+          "false_positives": 4
+        }
+      },
+      "0.15": {
+        "backspace": {
+          "found": 0,
+          "missed": 1,
+          "false_positives": 0
+        },
+        "totals": {
+          "found": 0,
+          "missed": 5,
+          "false_positives": 0
+        }
+      },
+      "0.2": {
+        "backspace": {
+          "found": 0,
+          "missed": 1,
+          "false_positives": 0
+        },
+        "totals": {
+          "found": 0,
+          "missed": 5,
+          "false_positives": 0
+        }
+      },
+      "0.25": {
+        "backspace": {
+          "found": 0,
+          "missed": 1,
+          "false_positives": 0
+        },
+        "totals": {
+          "found": 0,
+          "missed": 5,
+          "false_positives": 0
+        }
+      }
+    }
+  },
+  "round4-frozen": {
+    "tiled": {
+      "0.05": {
+        "backspace": {
+          "found": 0,
+          "missed": 1,
+          "false_positives": 25
+        },
+        "totals": {
+          "found": 2,
+          "missed": 3,
+          "false_positives": 99
+        }
+      },
+      "0.1": {
+        "backspace": {
+          "found": 0,
+          "missed": 1,
+          "false_positives": 5
+        },
+        "totals": {
+          "found": 2,
+          "missed": 3,
+          "false_positives": 24
+        }
+      },
+      "0.15": {
+        "backspace": {
+          "found": 0,
+          "missed": 1,
+          "false_positives": 4
+        },
+        "totals": {
+          "found": 1,
+          "missed": 4,
+          "false_positives": 7
+        }
+      },
+      "0.2": {
+        "backspace": {
+          "found": 0,
+          "missed": 1,
+          "false_positives": 0
+        },
+        "totals": {
+          "found": 1,
+          "missed": 4,
+          "false_positives": 0
+        }
+      },
+      "0.25": {
+        "backspace": {
+          "found": 0,
+          "missed": 1,
+          "false_positives": 0
+        },
+        "totals": {
+          "found": 0,
+          "missed": 5,
+          "false_positives": 0
+        }
+      }
+    },
+    "full": {
+      "0.05": {
+        "backspace": {
+          "found": 0,
+          "missed": 1,
+          "false_positives": 3
+        },
+        "totals": {
+          "found": 2,
+          "missed": 3,
+          "false_positives": 22
+        }
+      },
+      "0.1": {
+        "backspace": {
+          "found": 0,
+          "missed": 1,
+          "false_positives": 0
+        },
+        "totals": {
+          "found": 2,
+          "missed": 3,
+          "false_positives": 5
+        }
+      },
+      "0.15": {
+        "backspace": {
+          "found": 0,
+          "missed": 1,
+          "false_positives": 0
+        },
+        "totals": {
+          "found": 1,
+          "missed": 4,
+          "false_positives": 0
+        }
+      },
+      "0.2": {
+        "backspace": {
+          "found": 0,
+          "missed": 1,
+          "false_positives": 0
+        },
+        "totals": {
+          "found": 0,
+          "missed": 5,
+          "false_positives": 0
+        }
+      },
+      "0.25": {
+        "backspace": {
+          "found": 0,
+          "missed": 1,
+          "false_positives": 0
+        },
+        "totals": {
+          "found": 0,
+          "missed": 5,
+          "false_positives": 0
+        }
+      }
+    }
+  }
+}

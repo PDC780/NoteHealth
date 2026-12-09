@@ -1,0 +1,3817 @@
+{
+  "classes": [
+    "missing_key",
+    "housing_damage",
+    "screen_crack"
+  ],
+  "steps": 170,
+  "iou_min": 0.5,
+  "examples": {
+    "train": 11,
+    "test": 6
+  },
+  "small_defects": true,
+  "focus_training": true,
+  "backbone": "resnet50",
+  "vary_lighting": true,
+  "small_target_weight": 4.0,
+  "initialized_from": "exterior-detector-key-specialist",
+  "unfreeze_at": null,
+  "dense_eval": true,
+  "min_tile_support": 1,
+  "evaluation": {
+    "full": {
+      "0.15": {
+        "totals": {
+          "found": 0,
+          "missed": 1,
+          "false_positives": 9
+        },
+        "cases": [
+          {
+            "case": "held-out-user-backspace",
+            "found": 0,
+            "missed": 1,
+            "false_positives": 0,
+            "predictions": [],
+            "maximum_score": 0.1418
+          },
+          {
+            "case": "67590981",
+            "found": 0,
+            "missed": 0,
+            "false_positives": 1,
+            "predictions": [
+              {
+                "kind": "missing_key",
+                "score": 0.239,
+                "box": [
+                  299.0,
+                  334.2,
+                  450.4,
+                  531.3
+                ],
+                "matched": false
+              }
+            ],
+            "maximum_score": 0.2387
+          },
+          {
+            "case": "202558705",
+            "found": 0,
+            "missed": 0,
+            "false_positives": 0,
+            "predictions": [],
+            "maximum_score": 0.105
+          },
+          {
+            "case": "red-backlight",
+            "found": 0,
+            "missed": 0,
+            "false_positives": 5,
+            "predictions": [
+              {
+                "kind": "missing_key",
+                "score": 0.363,
+                "box": [
+                  805.0,
+                  274.5,
+                  1010.1,
+                  453.9
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.348,
+                "box": [
+                  537.8,
+                  238.2,
+                  805.4,
+                  448.7
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.216,
+                "box": [
+                  654.1,
+                  256.4,
+                  827.4,
+                  412.1
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.173,
+                "box": [
+                  0.0,
+                  473.1,
+                  87.3,
+                  563.2
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.172,
+                "box": [
+                  176.8,
+                  216.8,
+                  363.2,
+                  334.5
+                ],
+                "matched": false
+              }
+            ],
+            "maximum_score": 0.3631
+          },
+          {
+            "case": "ideapad-backlight",
+            "found": 0,
+            "missed": 0,
+            "false_positives": 3,
+            "predictions": [
+              {
+                "kind": "missing_key",
+                "score": 0.589,
+                "box": [
+                  590.3,
+                  367.3,
+                  965.1,
+                  617.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.224,
+                "box": [
+                  660.1,
+                  435.2,
+                  896.4,
+                  534.8
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.173,
+                "box": [
+                  785.5,
+                  370.5,
+                  1001.6,
+                  472.0
+                ],
+                "matched": false
+              }
+            ],
+            "maximum_score": 0.5888
+          },
+          {
+            "case": "held-out-cracked-display",
+            "found": 0,
+            "missed": 0,
+            "false_positives": 0,
+            "predictions": [],
+            "maximum_score": 0.1429
+          }
+        ]
+      },
+      "0.2": {
+        "totals": {
+          "found": 0,
+          "missed": 1,
+          "false_positives": 6
+        },
+        "cases": [
+          {
+            "case": "held-out-user-backspace",
+            "found": 0,
+            "missed": 1,
+            "false_positives": 0,
+            "predictions": [],
+            "maximum_score": 0.1418
+          },
+          {
+            "case": "67590981",
+            "found": 0,
+            "missed": 0,
+            "false_positives": 1,
+            "predictions": [
+              {
+                "kind": "missing_key",
+                "score": 0.239,
+                "box": [
+                  299.0,
+                  334.2,
+                  450.4,
+                  531.3
+                ],
+                "matched": false
+              }
+            ],
+            "maximum_score": 0.2387
+          },
+          {
+            "case": "202558705",
+            "found": 0,
+            "missed": 0,
+            "false_positives": 0,
+            "predictions": [],
+            "maximum_score": 0.105
+          },
+          {
+            "case": "red-backlight",
+            "found": 0,
+            "missed": 0,
+            "false_positives": 3,
+            "predictions": [
+              {
+                "kind": "missing_key",
+                "score": 0.363,
+                "box": [
+                  805.0,
+                  274.5,
+                  1010.1,
+                  453.9
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.348,
+                "box": [
+                  537.8,
+                  238.2,
+                  805.4,
+                  448.7
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.216,
+                "box": [
+                  654.1,
+                  256.4,
+                  827.4,
+                  412.1
+                ],
+                "matched": false
+              }
+            ],
+            "maximum_score": 0.3631
+          },
+          {
+            "case": "ideapad-backlight",
+            "found": 0,
+            "missed": 0,
+            "false_positives": 2,
+            "predictions": [
+              {
+                "kind": "missing_key",
+                "score": 0.589,
+                "box": [
+                  590.3,
+                  367.3,
+                  965.1,
+                  617.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.224,
+                "box": [
+                  660.1,
+                  435.2,
+                  896.4,
+                  534.8
+                ],
+                "matched": false
+              }
+            ],
+            "maximum_score": 0.5888
+          },
+          {
+            "case": "held-out-cracked-display",
+            "found": 0,
+            "missed": 0,
+            "false_positives": 0,
+            "predictions": [],
+            "maximum_score": 0.1429
+          }
+        ]
+      },
+      "0.25": {
+        "totals": {
+          "found": 0,
+          "missed": 1,
+          "false_positives": 3
+        },
+        "cases": [
+          {
+            "case": "held-out-user-backspace",
+            "found": 0,
+            "missed": 1,
+            "false_positives": 0,
+            "predictions": [],
+            "maximum_score": 0.1418
+          },
+          {
+            "case": "67590981",
+            "found": 0,
+            "missed": 0,
+            "false_positives": 0,
+            "predictions": [],
+            "maximum_score": 0.2387
+          },
+          {
+            "case": "202558705",
+            "found": 0,
+            "missed": 0,
+            "false_positives": 0,
+            "predictions": [],
+            "maximum_score": 0.105
+          },
+          {
+            "case": "red-backlight",
+            "found": 0,
+            "missed": 0,
+            "false_positives": 2,
+            "predictions": [
+              {
+                "kind": "missing_key",
+                "score": 0.363,
+                "box": [
+                  805.0,
+                  274.5,
+                  1010.1,
+                  453.9
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.348,
+                "box": [
+                  537.8,
+                  238.2,
+                  805.4,
+                  448.7
+                ],
+                "matched": false
+              }
+            ],
+            "maximum_score": 0.3631
+          },
+          {
+            "case": "ideapad-backlight",
+            "found": 0,
+            "missed": 0,
+            "false_positives": 1,
+            "predictions": [
+              {
+                "kind": "missing_key",
+                "score": 0.589,
+                "box": [
+                  590.3,
+                  367.3,
+                  965.1,
+                  617.5
+                ],
+                "matched": false
+              }
+            ],
+            "maximum_score": 0.5888
+          },
+          {
+            "case": "held-out-cracked-display",
+            "found": 0,
+            "missed": 0,
+            "false_positives": 0,
+            "predictions": [],
+            "maximum_score": 0.1429
+          }
+        ]
+      }
+    },
+    "tiled": {
+      "0.15": {
+        "totals": {
+          "found": 1,
+          "missed": 0,
+          "false_positives": 159
+        },
+        "cases": [
+          {
+            "case": "held-out-user-backspace",
+            "found": 1,
+            "missed": 0,
+            "false_positives": 42,
+            "predictions": [
+              {
+                "kind": "missing_key",
+                "score": 0.505,
+                "box": [
+                  174.9,
+                  750.5,
+                  207.9,
+                  779.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.468,
+                "box": [
+                  0.0,
+                  421.4,
+                  38.8,
+                  506.9
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.446,
+                "box": [
+                  468.9,
+                  1230.2,
+                  545.6,
+                  1277.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.408,
+                "box": [
+                  169.3,
+                  748.3,
+                  225.6,
+                  786.2
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.408,
+                "box": [
+                  177.1,
+                  778.9,
+                  205.6,
+                  802.1
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.368,
+                "box": [
+                  606.2,
+                  614.8,
+                  717.6,
+                  740.2
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.36,
+                "box": [
+                  312.0,
+                  277.0,
+                  343.3,
+                  297.8
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.302,
+                "box": [
+                  0.0,
+                  282.6,
+                  48.9,
+                  378.4
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.295,
+                "box": [
+                  167.7,
+                  777.0,
+                  213.9,
+                  815.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.286,
+                "box": [
+                  141.2,
+                  776.3,
+                  178.8,
+                  811.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.286,
+                "box": [
+                  183.1,
+                  627.7,
+                  249.4,
+                  673.8
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.273,
+                "box": [
+                  238.7,
+                  746.3,
+                  297.7,
+                  786.7
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.26,
+                "box": [
+                  203.0,
+                  778.4,
+                  239.3,
+                  811.4
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.26,
+                "box": [
+                  93.1,
+                  745.8,
+                  151.7,
+                  787.2
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.251,
+                "box": [
+                  78.7,
+                  612.7,
+                  150.0,
+                  700.9
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.246,
+                "box": [
+                  152.7,
+                  768.4,
+                  246.6,
+                  814.6
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.233,
+                "box": [
+                  137.0,
+                  747.5,
+                  191.4,
+                  782.4
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.23,
+                "box": [
+                  187.3,
+                  277.0,
+                  251.3,
+                  295.9
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.225,
+                "box": [
+                  14.6,
+                  317.2,
+                  50.1,
+                  389.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.224,
+                "box": [
+                  0.0,
+                  319.1,
+                  74.3,
+                  373.2
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.221,
+                "box": [
+                  305.5,
+                  774.3,
+                  362.8,
+                  819.8
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.22,
+                "box": [
+                  483.0,
+                  737.4,
+                  516.2,
+                  762.8
+                ],
+                "matched": true
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.218,
+                "box": [
+                  72.0,
+                  640.4,
+                  127.3,
+                  696.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.212,
+                "box": [
+                  287.7,
+                  776.0,
+                  336.3,
+                  816.4
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.21,
+                "box": [
+                  602.1,
+                  1022.7,
+                  645.9,
+                  1063.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.203,
+                "box": [
+                  96.5,
+                  774.5,
+                  177.8,
+                  813.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.19,
+                "box": [
+                  571.9,
+                  658.1,
+                  617.4,
+                  725.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.188,
+                "box": [
+                  307.5,
+                  752.0,
+                  351.4,
+                  782.6
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.186,
+                "box": [
+                  289.3,
+                  754.9,
+                  322.6,
+                  781.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.181,
+                "box": [
+                  81.8,
+                  822.6,
+                  117.7,
+                  868.4
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.171,
+                "box": [
+                  18.2,
+                  330.1,
+                  45.0,
+                  355.9
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.171,
+                "box": [
+                  343.6,
+                  752.0,
+                  378.4,
+                  782.6
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.166,
+                "box": [
+                  503.9,
+                  277.0,
+                  623.7,
+                  298.2
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.162,
+                "box": [
+                  281.2,
+                  748.4,
+                  365.7,
+                  785.4
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.159,
+                "box": [
+                  167.9,
+                  774.9,
+                  228.3,
+                  848.4
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.157,
+                "box": [
+                  197.9,
+                  626.4,
+                  243.0,
+                  652.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.157,
+                "box": [
+                  369.0,
+                  275.7,
+                  430.2,
+                  300.7
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.155,
+                "box": [
+                  200.7,
+                  750.5,
+                  243.7,
+                  781.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.155,
+                "box": [
+                  228.1,
+                  775.3,
+                  277.0,
+                  812.7
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.154,
+                "box": [
+                  113.7,
+                  704.9,
+                  147.4,
+                  755.9
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.153,
+                "box": [
+                  290.8,
+                  1233.7,
+                  394.7,
+                  1272.3
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.152,
+                "box": [
+                  59.4,
+                  457.6,
+                  116.8,
+                  548.3
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.151,
+                "box": [
+                  47.6,
+                  738.0,
+                  92.0,
+                  784.0
+                ],
+                "matched": false
+              }
+            ],
+            "maximum_score": 0.5051
+          },
+          {
+            "case": "67590981",
+            "found": 0,
+            "missed": 0,
+            "false_positives": 16,
+            "predictions": [
+              {
+                "kind": "missing_key",
+                "score": 0.646,
+                "box": [
+                  832.0,
+                  592.0,
+                  883.3,
+                  667.1
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.424,
+                "box": [
+                  839.1,
+                  625.3,
+                  901.4,
+                  673.4
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.395,
+                "box": [
+                  832.0,
+                  625.0,
+                  870.9,
+                  656.8
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.315,
+                "box": [
+                  304.9,
+                  710.9,
+                  360.3,
+                  753.6
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.29,
+                "box": [
+                  311.5,
+                  393.8,
+                  437.1,
+                  549.9
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.279,
+                "box": [
+                  516.2,
+                  407.8,
+                  640.0,
+                  521.9
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.24,
+                "box": [
+                  277.0,
+                  680.2,
+                  324.1,
+                  753.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.208,
+                "box": [
+                  832.0,
+                  626.3,
+                  844.1,
+                  657.8
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.188,
+                "box": [
+                  880.6,
+                  714.9,
+                  992.1,
+                  798.2
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.188,
+                "box": [
+                  173.7,
+                  261.8,
+                  242.4,
+                  336.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.181,
+                "box": [
+                  196.6,
+                  497.3,
+                  230.8,
+                  553.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.168,
+                "box": [
+                  894.3,
+                  728.4,
+                  969.5,
+                  777.9
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.166,
+                "box": [
+                  454.1,
+                  385.9,
+                  583.7,
+                  546.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.162,
+                "box": [
+                  640.0,
+                  737.3,
+                  692.4,
+                  832.2
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.158,
+                "box": [
+                  601.6,
+                  342.8,
+                  679.8,
+                  415.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.154,
+                "box": [
+                  249.0,
+                  655.6,
+                  319.5,
+                  693.1
+                ],
+                "matched": false
+              }
+            ],
+            "maximum_score": 0.6459
+          },
+          {
+            "case": "202558705",
+            "found": 0,
+            "missed": 0,
+            "false_positives": 29,
+            "predictions": [
+              {
+                "kind": "missing_key",
+                "score": 0.706,
+                "box": [
+                  888.1,
+                  945.0,
+                  959.1,
+                  1011.6
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.527,
+                "box": [
+                  757.3,
+                  690.6,
+                  797.4,
+                  727.6
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.323,
+                "box": [
+                  956.1,
+                  968.3,
+                  998.8,
+                  1005.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.313,
+                "box": [
+                  620.1,
+                  684.8,
+                  674.0,
+                  726.9
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.303,
+                "box": [
+                  701.4,
+                  685.8,
+                  780.8,
+                  730.3
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.263,
+                "box": [
+                  920.9,
+                  756.0,
+                  970.1,
+                  790.9
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.229,
+                "box": [
+                  733.7,
+                  725.2,
+                  775.7,
+                  759.1
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.217,
+                "box": [
+                  741.1,
+                  659.1,
+                  789.5,
+                  696.6
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.215,
+                "box": [
+                  498.3,
+                  693.8,
+                  538.8,
+                  729.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.208,
+                "box": [
+                  666.9,
+                  682.5,
+                  727.3,
+                  731.4
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.203,
+                "box": [
+                  927.4,
+                  935.0,
+                  1013.1,
+                  1076.1
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.201,
+                "box": [
+                  646.2,
+                  728.6,
+                  698.3,
+                  767.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.198,
+                "box": [
+                  942.1,
+                  953.6,
+                  1018.8,
+                  1019.8
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.195,
+                "box": [
+                  462.3,
+                  726.2,
+                  521.1,
+                  771.6
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.194,
+                "box": [
+                  686.9,
+                  729.2,
+                  739.7,
+                  758.4
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.187,
+                "box": [
+                  777.5,
+                  681.4,
+                  842.6,
+                  732.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.187,
+                "box": [
+                  497.3,
+                  717.6,
+                  564.2,
+                  775.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.185,
+                "box": [
+                  345.1,
+                  684.1,
+                  408.0,
+                  725.9
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.183,
+                "box": [
+                  932.4,
+                  758.5,
+                  961.7,
+                  784.1
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.177,
+                "box": [
+                  922.7,
+                  724.0,
+                  958.9,
+                  757.7
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.175,
+                "box": [
+                  461.4,
+                  724.7,
+                  530.5,
+                  819.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.174,
+                "box": [
+                  794.2,
+                  685.1,
+                  875.9,
+                  729.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.166,
+                "box": [
+                  805.5,
+                  718.6,
+                  871.8,
+                  829.8
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.163,
+                "box": [
+                  712.1,
+                  715.4,
+                  778.7,
+                  774.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.161,
+                "box": [
+                  414.4,
+                  727.9,
+                  483.8,
+                  772.1
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.161,
+                "box": [
+                  432.2,
+                  628.6,
+                  504.5,
+                  740.1
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.16,
+                "box": [
+                  776.5,
+                  728.3,
+                  819.9,
+                  761.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.156,
+                "box": [
+                  739.6,
+                  684.7,
+                  825.7,
+                  816.3
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.155,
+                "box": [
+                  411.9,
+                  682.4,
+                  477.9,
+                  732.8
+                ],
+                "matched": false
+              }
+            ],
+            "maximum_score": 0.7059
+          },
+          {
+            "case": "red-backlight",
+            "found": 0,
+            "missed": 0,
+            "false_positives": 29,
+            "predictions": [
+              {
+                "kind": "missing_key",
+                "score": 0.602,
+                "box": [
+                  367.0,
+                  179.6,
+                  422.4,
+                  210.1
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.363,
+                "box": [
+                  805.0,
+                  274.5,
+                  1010.1,
+                  453.9
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.358,
+                "box": [
+                  380.6,
+                  211.4,
+                  413.3,
+                  234.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.348,
+                "box": [
+                  537.8,
+                  238.2,
+                  805.4,
+                  448.7
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.27,
+                "box": [
+                  752.7,
+                  112.1,
+                  833.8,
+                  157.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.263,
+                "box": [
+                  720.2,
+                  178.1,
+                  776.4,
+                  217.7
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.249,
+                "box": [
+                  239.6,
+                  114.0,
+                  370.2,
+                  148.6
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.244,
+                "box": [
+                  376.2,
+                  174.0,
+                  425.3,
+                  245.3
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.236,
+                "box": [
+                  413.8,
+                  341.0,
+                  476.0,
+                  359.6
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.222,
+                "box": [
+                  35.5,
+                  273.0,
+                  180.2,
+                  311.1
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.222,
+                "box": [
+                  607.9,
+                  376.8,
+                  672.0,
+                  427.7
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.218,
+                "box": [
+                  722.1,
+                  324.1,
+                  759.5,
+                  353.7
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.216,
+                "box": [
+                  654.1,
+                  256.4,
+                  827.4,
+                  412.1
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.208,
+                "box": [
+                  529.5,
+                  83.8,
+                  606.1,
+                  131.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.203,
+                "box": [
+                  668.6,
+                  296.0,
+                  734.5,
+                  322.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.203,
+                "box": [
+                  652.4,
+                  224.6,
+                  705.0,
+                  254.3
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.195,
+                "box": [
+                  410.8,
+                  259.0,
+                  522.0,
+                  342.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.182,
+                "box": [
+                  222.3,
+                  341.0,
+                  352.4,
+                  373.4
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.18,
+                "box": [
+                  485.5,
+                  192.4,
+                  622.0,
+                  295.7
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.178,
+                "box": [
+                  341.0,
+                  258.8,
+                  426.4,
+                  342.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.175,
+                "box": [
+                  879.7,
+                  330.5,
+                  944.7,
+                  376.3
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.175,
+                "box": [
+                  498.2,
+                  308.4,
+                  608.0,
+                  410.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.173,
+                "box": [
+                  0.0,
+                  473.1,
+                  87.3,
+                  563.2
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.173,
+                "box": [
+                  379.5,
+                  260.5,
+                  472.9,
+                  340.2
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.172,
+                "box": [
+                  176.8,
+                  216.8,
+                  363.2,
+                  334.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.171,
+                "box": [
+                  694.8,
+                  282.1,
+                  753.6,
+                  314.4
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.17,
+                "box": [
+                  554.5,
+                  131.0,
+                  627.5,
+                  172.9
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.167,
+                "box": [
+                  423.8,
+                  326.7,
+                  479.9,
+                  367.2
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.162,
+                "box": [
+                  134.2,
+                  337.0,
+                  286.1,
+                  453.7
+                ],
+                "matched": false
+              }
+            ],
+            "maximum_score": 0.6016
+          },
+          {
+            "case": "ideapad-backlight",
+            "found": 0,
+            "missed": 0,
+            "false_positives": 32,
+            "predictions": [
+              {
+                "kind": "missing_key",
+                "score": 0.589,
+                "box": [
+                  590.3,
+                  367.3,
+                  965.1,
+                  617.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.559,
+                "box": [
+                  792.2,
+                  356.4,
+                  957.0,
+                  444.7
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.438,
+                "box": [
+                  673.5,
+                  320.3,
+                  888.2,
+                  370.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.435,
+                "box": [
+                  277.1,
+                  474.2,
+                  334.9,
+                  500.8
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.418,
+                "box": [
+                  747.7,
+                  366.5,
+                  845.8,
+                  459.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.347,
+                "box": [
+                  924.5,
+                  263.9,
+                  1001.5,
+                  336.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.332,
+                "box": [
+                  632.5,
+                  329.1,
+                  787.3,
+                  426.1
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.323,
+                "box": [
+                  305.5,
+                  378.5,
+                  376.9,
+                  429.4
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.297,
+                "box": [
+                  853.0,
+                  374.3,
+                  905.8,
+                  402.4
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.279,
+                "box": [
+                  512.0,
+                  392.6,
+                  684.9,
+                  505.8
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.251,
+                "box": [
+                  884.1,
+                  320.5,
+                  999.9,
+                  387.3
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.245,
+                "box": [
+                  836.3,
+                  323.5,
+                  925.6,
+                  461.6
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.233,
+                "box": [
+                  578.6,
+                  384.0,
+                  753.9,
+                  438.2
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.232,
+                "box": [
+                  914.1,
+                  321.0,
+                  965.7,
+                  353.7
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.225,
+                "box": [
+                  938.1,
+                  294.5,
+                  1051.8,
+                  337.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.224,
+                "box": [
+                  660.1,
+                  435.2,
+                  896.4,
+                  534.8
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.215,
+                "box": [
+                  641.2,
+                  268.7,
+                  724.8,
+                  328.9
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.211,
+                "box": [
+                  602.3,
+                  292.1,
+                  851.6,
+                  431.1
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.21,
+                "box": [
+                  718.3,
+                  288.2,
+                  887.5,
+                  394.9
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.206,
+                "box": [
+                  696.4,
+                  396.7,
+                  778.7,
+                  438.1
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.174,
+                "box": [
+                  720.5,
+                  313.5,
+                  842.1,
+                  357.7
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.171,
+                "box": [
+                  775.5,
+                  284.0,
+                  837.9,
+                  326.4
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.166,
+                "box": [
+                  640.5,
+                  436.0,
+                  760.9,
+                  576.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.165,
+                "box": [
+                  595.0,
+                  246.1,
+                  653.7,
+                  268.6
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.162,
+                "box": [
+                  335.9,
+                  483.2,
+                  474.5,
+                  523.4
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.154,
+                "box": [
+                  963.2,
+                  585.0,
+                  1034.1,
+                  627.1
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.154,
+                "box": [
+                  512.0,
+                  384.0,
+                  581.8,
+                  412.3
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.153,
+                "box": [
+                  460.0,
+                  295.8,
+                  517.6,
+                  334.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.153,
+                "box": [
+                  522.3,
+                  351.5,
+                  639.7,
+                  431.6
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.152,
+                "box": [
+                  973.3,
+                  320.9,
+                  1075.2,
+                  344.3
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.151,
+                "box": [
+                  963.9,
+                  298.0,
+                  1023.2,
+                  332.9
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.151,
+                "box": [
+                  467.8,
+                  496.7,
+                  545.1,
+                  541.6
+                ],
+                "matched": false
+              }
+            ],
+            "maximum_score": 0.5888
+          },
+          {
+            "case": "held-out-cracked-display",
+            "found": 0,
+            "missed": 0,
+            "false_positives": 11,
+            "predictions": [
+              {
+                "kind": "missing_key",
+                "score": 0.427,
+                "box": [
+                  667.9,
+                  714.4,
+                  715.9,
+                  750.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.35,
+                "box": [
+                  640.6,
+                  849.0,
+                  706.5,
+                  901.6
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.331,
+                "box": [
+                  747.9,
+                  0.0,
+                  857.3,
+                  23.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.211,
+                "box": [
+                  592.3,
+                  851.6,
+                  637.8,
+                  896.4
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.195,
+                "box": [
+                  717.8,
+                  320.0,
+                  808.3,
+                  424.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.194,
+                "box": [
+                  599.2,
+                  890.4,
+                  685.2,
+                  950.7
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.188,
+                "box": [
+                  530.9,
+                  361.6,
+                  640.0,
+                  480.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.187,
+                "box": [
+                  640.0,
+                  418.2,
+                  688.4,
+                  517.1
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.178,
+                "box": [
+                  511.3,
+                  848.5,
+                  586.2,
+                  895.7
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.176,
+                "box": [
+                  326.2,
+                  845.3,
+                  401.3,
+                  892.4
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.164,
+                "box": [
+                  386.4,
+                  612.1,
+                  476.9,
+                  698.7
+                ],
+                "matched": false
+              }
+            ],
+            "maximum_score": 0.4267
+          }
+        ]
+      },
+      "0.2": {
+        "totals": {
+          "found": 1,
+          "missed": 0,
+          "false_positives": 85
+        },
+        "cases": [
+          {
+            "case": "held-out-user-backspace",
+            "found": 1,
+            "missed": 0,
+            "false_positives": 25,
+            "predictions": [
+              {
+                "kind": "missing_key",
+                "score": 0.505,
+                "box": [
+                  174.9,
+                  750.5,
+                  207.9,
+                  779.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.468,
+                "box": [
+                  0.0,
+                  421.4,
+                  38.8,
+                  506.9
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.446,
+                "box": [
+                  468.9,
+                  1230.2,
+                  545.6,
+                  1277.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.408,
+                "box": [
+                  169.3,
+                  748.3,
+                  225.6,
+                  786.2
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.408,
+                "box": [
+                  177.1,
+                  778.9,
+                  205.6,
+                  802.1
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.368,
+                "box": [
+                  606.2,
+                  614.8,
+                  717.6,
+                  740.2
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.36,
+                "box": [
+                  312.0,
+                  277.0,
+                  343.3,
+                  297.8
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.302,
+                "box": [
+                  0.0,
+                  282.6,
+                  48.9,
+                  378.4
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.295,
+                "box": [
+                  167.7,
+                  777.0,
+                  213.9,
+                  815.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.286,
+                "box": [
+                  141.2,
+                  776.3,
+                  178.8,
+                  811.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.286,
+                "box": [
+                  183.1,
+                  627.7,
+                  249.4,
+                  673.8
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.273,
+                "box": [
+                  238.7,
+                  746.3,
+                  297.7,
+                  786.7
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.26,
+                "box": [
+                  203.0,
+                  778.4,
+                  239.3,
+                  811.4
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.26,
+                "box": [
+                  93.1,
+                  745.8,
+                  151.7,
+                  787.2
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.251,
+                "box": [
+                  78.7,
+                  612.7,
+                  150.0,
+                  700.9
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.246,
+                "box": [
+                  152.7,
+                  768.4,
+                  246.6,
+                  814.6
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.233,
+                "box": [
+                  137.0,
+                  747.5,
+                  191.4,
+                  782.4
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.23,
+                "box": [
+                  187.3,
+                  277.0,
+                  251.3,
+                  295.9
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.225,
+                "box": [
+                  14.6,
+                  317.2,
+                  50.1,
+                  389.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.224,
+                "box": [
+                  0.0,
+                  319.1,
+                  74.3,
+                  373.2
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.221,
+                "box": [
+                  305.5,
+                  774.3,
+                  362.8,
+                  819.8
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.22,
+                "box": [
+                  483.0,
+                  737.4,
+                  516.2,
+                  762.8
+                ],
+                "matched": true
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.218,
+                "box": [
+                  72.0,
+                  640.4,
+                  127.3,
+                  696.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.212,
+                "box": [
+                  287.7,
+                  776.0,
+                  336.3,
+                  816.4
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.21,
+                "box": [
+                  602.1,
+                  1022.7,
+                  645.9,
+                  1063.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.203,
+                "box": [
+                  96.5,
+                  774.5,
+                  177.8,
+                  813.0
+                ],
+                "matched": false
+              }
+            ],
+            "maximum_score": 0.5051
+          },
+          {
+            "case": "67590981",
+            "found": 0,
+            "missed": 0,
+            "false_positives": 8,
+            "predictions": [
+              {
+                "kind": "missing_key",
+                "score": 0.646,
+                "box": [
+                  832.0,
+                  592.0,
+                  883.3,
+                  667.1
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.424,
+                "box": [
+                  839.1,
+                  625.3,
+                  901.4,
+                  673.4
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.395,
+                "box": [
+                  832.0,
+                  625.0,
+                  870.9,
+                  656.8
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.315,
+                "box": [
+                  304.9,
+                  710.9,
+                  360.3,
+                  753.6
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.29,
+                "box": [
+                  311.5,
+                  393.8,
+                  437.1,
+                  549.9
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.279,
+                "box": [
+                  516.2,
+                  407.8,
+                  640.0,
+                  521.9
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.24,
+                "box": [
+                  277.0,
+                  680.2,
+                  324.1,
+                  753.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.208,
+                "box": [
+                  832.0,
+                  626.3,
+                  844.1,
+                  657.8
+                ],
+                "matched": false
+              }
+            ],
+            "maximum_score": 0.6459
+          },
+          {
+            "case": "202558705",
+            "found": 0,
+            "missed": 0,
+            "false_positives": 12,
+            "predictions": [
+              {
+                "kind": "missing_key",
+                "score": 0.706,
+                "box": [
+                  888.1,
+                  945.0,
+                  959.1,
+                  1011.6
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.527,
+                "box": [
+                  757.3,
+                  690.6,
+                  797.4,
+                  727.6
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.323,
+                "box": [
+                  956.1,
+                  968.3,
+                  998.8,
+                  1005.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.313,
+                "box": [
+                  620.1,
+                  684.8,
+                  674.0,
+                  726.9
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.303,
+                "box": [
+                  701.4,
+                  685.8,
+                  780.8,
+                  730.3
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.263,
+                "box": [
+                  920.9,
+                  756.0,
+                  970.1,
+                  790.9
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.229,
+                "box": [
+                  733.7,
+                  725.2,
+                  775.7,
+                  759.1
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.217,
+                "box": [
+                  741.1,
+                  659.1,
+                  789.5,
+                  696.6
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.215,
+                "box": [
+                  498.3,
+                  693.8,
+                  538.8,
+                  729.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.208,
+                "box": [
+                  666.9,
+                  682.5,
+                  727.3,
+                  731.4
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.203,
+                "box": [
+                  927.4,
+                  935.0,
+                  1013.1,
+                  1076.1
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.201,
+                "box": [
+                  646.2,
+                  728.6,
+                  698.3,
+                  767.5
+                ],
+                "matched": false
+              }
+            ],
+            "maximum_score": 0.7059
+          },
+          {
+            "case": "red-backlight",
+            "found": 0,
+            "missed": 0,
+            "false_positives": 16,
+            "predictions": [
+              {
+                "kind": "missing_key",
+                "score": 0.602,
+                "box": [
+                  367.0,
+                  179.6,
+                  422.4,
+                  210.1
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.363,
+                "box": [
+                  805.0,
+                  274.5,
+                  1010.1,
+                  453.9
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.358,
+                "box": [
+                  380.6,
+                  211.4,
+                  413.3,
+                  234.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.348,
+                "box": [
+                  537.8,
+                  238.2,
+                  805.4,
+                  448.7
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.27,
+                "box": [
+                  752.7,
+                  112.1,
+                  833.8,
+                  157.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.263,
+                "box": [
+                  720.2,
+                  178.1,
+                  776.4,
+                  217.7
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.249,
+                "box": [
+                  239.6,
+                  114.0,
+                  370.2,
+                  148.6
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.244,
+                "box": [
+                  376.2,
+                  174.0,
+                  425.3,
+                  245.3
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.236,
+                "box": [
+                  413.8,
+                  341.0,
+                  476.0,
+                  359.6
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.222,
+                "box": [
+                  35.5,
+                  273.0,
+                  180.2,
+                  311.1
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.222,
+                "box": [
+                  607.9,
+                  376.8,
+                  672.0,
+                  427.7
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.218,
+                "box": [
+                  722.1,
+                  324.1,
+                  759.5,
+                  353.7
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.216,
+                "box": [
+                  654.1,
+                  256.4,
+                  827.4,
+                  412.1
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.208,
+                "box": [
+                  529.5,
+                  83.8,
+                  606.1,
+                  131.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.203,
+                "box": [
+                  668.6,
+                  296.0,
+                  734.5,
+                  322.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.203,
+                "box": [
+                  652.4,
+                  224.6,
+                  705.0,
+                  254.3
+                ],
+                "matched": false
+              }
+            ],
+            "maximum_score": 0.6016
+          },
+          {
+            "case": "ideapad-backlight",
+            "found": 0,
+            "missed": 0,
+            "false_positives": 20,
+            "predictions": [
+              {
+                "kind": "missing_key",
+                "score": 0.589,
+                "box": [
+                  590.3,
+                  367.3,
+                  965.1,
+                  617.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.559,
+                "box": [
+                  792.2,
+                  356.4,
+                  957.0,
+                  444.7
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.438,
+                "box": [
+                  673.5,
+                  320.3,
+                  888.2,
+                  370.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.435,
+                "box": [
+                  277.1,
+                  474.2,
+                  334.9,
+                  500.8
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.418,
+                "box": [
+                  747.7,
+                  366.5,
+                  845.8,
+                  459.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.347,
+                "box": [
+                  924.5,
+                  263.9,
+                  1001.5,
+                  336.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.332,
+                "box": [
+                  632.5,
+                  329.1,
+                  787.3,
+                  426.1
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.323,
+                "box": [
+                  305.5,
+                  378.5,
+                  376.9,
+                  429.4
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.297,
+                "box": [
+                  853.0,
+                  374.3,
+                  905.8,
+                  402.4
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.279,
+                "box": [
+                  512.0,
+                  392.6,
+                  684.9,
+                  505.8
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.251,
+                "box": [
+                  884.1,
+                  320.5,
+                  999.9,
+                  387.3
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.245,
+                "box": [
+                  836.3,
+                  323.5,
+                  925.6,
+                  461.6
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.233,
+                "box": [
+                  578.6,
+                  384.0,
+                  753.9,
+                  438.2
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.232,
+                "box": [
+                  914.1,
+                  321.0,
+                  965.7,
+                  353.7
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.225,
+                "box": [
+                  938.1,
+                  294.5,
+                  1051.8,
+                  337.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.224,
+                "box": [
+                  660.1,
+                  435.2,
+                  896.4,
+                  534.8
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.215,
+                "box": [
+                  641.2,
+                  268.7,
+                  724.8,
+                  328.9
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.211,
+                "box": [
+                  602.3,
+                  292.1,
+                  851.6,
+                  431.1
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.21,
+                "box": [
+                  718.3,
+                  288.2,
+                  887.5,
+                  394.9
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.206,
+                "box": [
+                  696.4,
+                  396.7,
+                  778.7,
+                  438.1
+                ],
+                "matched": false
+              }
+            ],
+            "maximum_score": 0.5888
+          },
+          {
+            "case": "held-out-cracked-display",
+            "found": 0,
+            "missed": 0,
+            "false_positives": 4,
+            "predictions": [
+              {
+                "kind": "missing_key",
+                "score": 0.427,
+                "box": [
+                  667.9,
+                  714.4,
+                  715.9,
+                  750.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.35,
+                "box": [
+                  640.6,
+                  849.0,
+                  706.5,
+                  901.6
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.331,
+                "box": [
+                  747.9,
+                  0.0,
+                  857.3,
+                  23.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.211,
+                "box": [
+                  592.3,
+                  851.6,
+                  637.8,
+                  896.4
+                ],
+                "matched": false
+              }
+            ],
+            "maximum_score": 0.4267
+          }
+        ]
+      },
+      "0.25": {
+        "totals": {
+          "found": 0,
+          "missed": 1,
+          "false_positives": 47
+        },
+        "cases": [
+          {
+            "case": "held-out-user-backspace",
+            "found": 0,
+            "missed": 1,
+            "false_positives": 15,
+            "predictions": [
+              {
+                "kind": "missing_key",
+                "score": 0.505,
+                "box": [
+                  174.9,
+                  750.5,
+                  207.9,
+                  779.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.468,
+                "box": [
+                  0.0,
+                  421.4,
+                  38.8,
+                  506.9
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.446,
+                "box": [
+                  468.9,
+                  1230.2,
+                  545.6,
+                  1277.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.408,
+                "box": [
+                  169.3,
+                  748.3,
+                  225.6,
+                  786.2
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.408,
+                "box": [
+                  177.1,
+                  778.9,
+                  205.6,
+                  802.1
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.368,
+                "box": [
+                  606.2,
+                  614.8,
+                  717.6,
+                  740.2
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.36,
+                "box": [
+                  312.0,
+                  277.0,
+                  343.3,
+                  297.8
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.302,
+                "box": [
+                  0.0,
+                  282.6,
+                  48.9,
+                  378.4
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.295,
+                "box": [
+                  167.7,
+                  777.0,
+                  213.9,
+                  815.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.286,
+                "box": [
+                  141.2,
+                  776.3,
+                  178.8,
+                  811.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.286,
+                "box": [
+                  183.1,
+                  627.7,
+                  249.4,
+                  673.8
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.273,
+                "box": [
+                  238.7,
+                  746.3,
+                  297.7,
+                  786.7
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.26,
+                "box": [
+                  203.0,
+                  778.4,
+                  239.3,
+                  811.4
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.26,
+                "box": [
+                  93.1,
+                  745.8,
+                  151.7,
+                  787.2
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.251,
+                "box": [
+                  78.7,
+                  612.7,
+                  150.0,
+                  700.9
+                ],
+                "matched": false
+              }
+            ],
+            "maximum_score": 0.5051
+          },
+          {
+            "case": "67590981",
+            "found": 0,
+            "missed": 0,
+            "false_positives": 6,
+            "predictions": [
+              {
+                "kind": "missing_key",
+                "score": 0.646,
+                "box": [
+                  832.0,
+                  592.0,
+                  883.3,
+                  667.1
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.424,
+                "box": [
+                  839.1,
+                  625.3,
+                  901.4,
+                  673.4
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.395,
+                "box": [
+                  832.0,
+                  625.0,
+                  870.9,
+                  656.8
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.315,
+                "box": [
+                  304.9,
+                  710.9,
+                  360.3,
+                  753.6
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.29,
+                "box": [
+                  311.5,
+                  393.8,
+                  437.1,
+                  549.9
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.279,
+                "box": [
+                  516.2,
+                  407.8,
+                  640.0,
+                  521.9
+                ],
+                "matched": false
+              }
+            ],
+            "maximum_score": 0.6459
+          },
+          {
+            "case": "202558705",
+            "found": 0,
+            "missed": 0,
+            "false_positives": 6,
+            "predictions": [
+              {
+                "kind": "missing_key",
+                "score": 0.706,
+                "box": [
+                  888.1,
+                  945.0,
+                  959.1,
+                  1011.6
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.527,
+                "box": [
+                  757.3,
+                  690.6,
+                  797.4,
+                  727.6
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.323,
+                "box": [
+                  956.1,
+                  968.3,
+                  998.8,
+                  1005.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.313,
+                "box": [
+                  620.1,
+                  684.8,
+                  674.0,
+                  726.9
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.303,
+                "box": [
+                  701.4,
+                  685.8,
+                  780.8,
+                  730.3
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.263,
+                "box": [
+                  920.9,
+                  756.0,
+                  970.1,
+                  790.9
+                ],
+                "matched": false
+              }
+            ],
+            "maximum_score": 0.7059
+          },
+          {
+            "case": "red-backlight",
+            "found": 0,
+            "missed": 0,
+            "false_positives": 6,
+            "predictions": [
+              {
+                "kind": "missing_key",
+                "score": 0.602,
+                "box": [
+                  367.0,
+                  179.6,
+                  422.4,
+                  210.1
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.363,
+                "box": [
+                  805.0,
+                  274.5,
+                  1010.1,
+                  453.9
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.358,
+                "box": [
+                  380.6,
+                  211.4,
+                  413.3,
+                  234.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.348,
+                "box": [
+                  537.8,
+                  238.2,
+                  805.4,
+                  448.7
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.27,
+                "box": [
+                  752.7,
+                  112.1,
+                  833.8,
+                  157.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.263,
+                "box": [
+                  720.2,
+                  178.1,
+                  776.4,
+                  217.7
+                ],
+                "matched": false
+              }
+            ],
+            "maximum_score": 0.6016
+          },
+          {
+            "case": "ideapad-backlight",
+            "found": 0,
+            "missed": 0,
+            "false_positives": 11,
+            "predictions": [
+              {
+                "kind": "missing_key",
+                "score": 0.589,
+                "box": [
+                  590.3,
+                  367.3,
+                  965.1,
+                  617.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.559,
+                "box": [
+                  792.2,
+                  356.4,
+                  957.0,
+                  444.7
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.438,
+                "box": [
+                  673.5,
+                  320.3,
+                  888.2,
+                  370.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.435,
+                "box": [
+                  277.1,
+                  474.2,
+                  334.9,
+                  500.8
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.418,
+                "box": [
+                  747.7,
+                  366.5,
+                  845.8,
+                  459.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.347,
+                "box": [
+                  924.5,
+                  263.9,
+                  1001.5,
+                  336.0
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.332,
+                "box": [
+                  632.5,
+                  329.1,
+                  787.3,
+                  426.1
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.323,
+                "box": [
+                  305.5,
+                  378.5,
+                  376.9,
+                  429.4
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.297,
+                "box": [
+                  853.0,
+                  374.3,
+                  905.8,
+                  402.4
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.279,
+                "box": [
+                  512.0,
+                  392.6,
+                  684.9,
+                  505.8
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.251,
+                "box": [
+                  884.1,
+                  320.5,
+                  999.9,
+                  387.3
+                ],
+                "matched": false
+              }
+            ],
+            "maximum_score": 0.5888
+          },
+          {
+            "case": "held-out-cracked-display",
+            "found": 0,
+            "missed": 0,
+            "false_positives": 3,
+            "predictions": [
+              {
+                "kind": "missing_key",
+                "score": 0.427,
+                "box": [
+                  667.9,
+                  714.4,
+                  715.9,
+                  750.5
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.35,
+                "box": [
+                  640.6,
+                  849.0,
+                  706.5,
+                  901.6
+                ],
+                "matched": false
+              },
+              {
+                "kind": "missing_key",
+                "score": 0.331,
+                "box": [
+                  747.9,
+                  0.0,
+                  857.3,
+                  23.0
+                ],
+                "matched": false
+              }
+            ],
+            "maximum_score": 0.4267
+          }
+        ]
+      }
+    }
+  }
+}

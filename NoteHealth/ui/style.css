@@ -128,3 +128,5 @@ textarea{resize:vertical}
  .scroll table{min-width:520px}
 }
 pre{white-space:pre-wrap;overflow-wrap:anywhere}input[type=file]{margin:12px 0}textarea{width:100%;margin:12px 0}button{margin:5px}label{margin-top:12px}@media print{header,nav,button,input,select,#message{display:none!important}body{background:white}main.wrap{width:100%}section{break-inside:avoid;box-shadow:none}}
+
+#photo-analysis { white-space: pre-line; }

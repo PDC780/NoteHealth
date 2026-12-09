@@ -2,6 +2,7 @@
 import csv
 import io
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -9,6 +10,7 @@ import joblib
 import numpy as np
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import HTMLResponse
+from starlette.concurrency import run_in_threadpool
 from PIL import Image, ImageFilter, ImageOps, UnidentifiedImageError
 from sklearn.linear_model import Ridge
 from sklearn.metrics.pairwise import cosine_similarity
@@ -148,22 +150,79 @@ def home():
     return """<!doctype html><html lang='ru'><meta charset='utf-8'><title>Состояние ноутбука</title>
 <style>body{font:16px system-ui;max-width:760px;margin:40px auto;padding:0 16px;line-height:1.5}label{display:block;margin:12px 0}button{padding:10px 18px}pre{white-space:pre-wrap;background:#f2f2f2;padding:16px}</style>
 <nav><a href="/start">Главная</a> · <a href="/inventory">Внутреннее состояние</a> · <a href="/">Внешнее состояние</a> · <a href="/valuation">Цена и объявление</a></nav><h1>Оценка внешнего состояния ноутбука</h1><p>Загрузите фотографии и выберите ракурс каждого снимка.</p>
-<div id='rows'></div><button onclick='add()'>Добавить фото</button> <button onclick='send()'>Оценить</button><pre id='result'></pre>
-<script>const rows=document.getElementById('rows');function add(){let d=document.createElement('label');d.innerHTML='<input type="file" accept="image/jpeg,image/png,image/webp"> <select><option value="lid">Крышка</option><option value="keyboard">Клавиатура</option><option value="screen">Экран</option><option value="ports">Порты</option><option value="bottom">Низ</option><option value="damage">Повреждение</option><option value="other">Другое</option></select>';rows.append(d)}add();async function send(){let f=new FormData();for(let d of rows.children){let file=d.querySelector('input').files[0];if(file){f.append('photos',file);f.append('views',d.querySelector('select').value)}}let r=await fetch('/predict',{method:'POST',body:f});document.getElementById('result').textContent=JSON.stringify(await r.json(),null,2)}</script></html>"""
+<div id="rows"></div><button id="add-photo" type="button">Добавить фото</button>
+<button id="evaluate" type="button">Проанализировать фотографии</button><pre id="result" role="status"></pre>
+<script>
+const rows = document.getElementById('rows');
+const addButton = document.getElementById('add-photo');
+const evaluateButton = document.getElementById('evaluate');
+const result = document.getElementById('result');
+function add() {
+    const row = document.createElement('label');
+    row.innerHTML = 'Вставить фото <input type="file" accept="image/jpeg,image/png,image/webp"> '
+        + '<select aria-label="Ракурс"><option value="lid">Крышка</option>'
+        + '<option value="keyboard">Клавиатура</option><option value="screen">Экран</option>'
+        + '<option value="ports">Порты</option><option value="bottom">Низ</option>'
+        + '<option value="damage">Повреждение</option><option value="other">Другое</option></select>';
+    rows.append(row);
+    addButton.disabled = rows.children.length >= 6;
+}
+addButton.onclick = add;
+add();
+evaluateButton.onclick = async () => {
+    const form = new FormData();
+    for (const row of rows.children) {
+        const file = row.querySelector('input').files[0];
+        if (!file) continue;
+        form.append('photos', file);
+        form.append('views', row.querySelector('select').value);
+    }
+    if (!form.has('photos')) {
+        result.textContent = 'Добавьте хотя бы одну фотографию.';
+        return;
+    }
+    evaluateButton.disabled = true;
+    result.textContent = 'Анализируем фотографии…';
+    try {
+        const response = await fetch('/predict', {method: 'POST', body: form});
+        const data = await response.json();
+        if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Проверьте выбранные файлы.');
+        result.textContent = [
+            data.score == null ? 'Оценка внешнего вида недоступна.' : 'Предварительная оценка — ' + data.score + ' из 5.',
+            ...(data.warnings || []), data.defect_note,
+            ...(data.visible_defects || []).map(d => '• ' + d.kind + ' — ' + d.part + ' (фото ' + d.photo + ')'),
+            data.model ? 'ИИ-модель: ' + data.model : '', data.note
+        ].filter(Boolean).join(String.fromCharCode(10));
+    } catch (error) {
+        result.textContent = 'Анализ недоступен. ' + error.message;
+    } finally {
+        evaluateButton.disabled = false;
+    }
+};
+</script></html>"""
 
 
 @app.post("/predict")
 async def api_predict(photos: list[UploadFile] = File(...), views: list[str] = File(...)):
     try:
+        use_vision = os.environ.get("NOTEHEALTH_VISION") == "1"
+        if use_vision and not 1 <= len(photos) == len(views) <= 6:
+            raise ValueError("Передайте от 1 до 6 фотографий с ракурсами")
+        limit = 10_000_000 if use_vision else MAX_BYTES
         content = []
         for photo in photos:
             if photo.content_type not in {"image/jpeg", "image/png", "image/webp"}:
                 raise ValueError("Поддерживаются только JPEG, PNG и WebP")
-            data = await photo.read(MAX_BYTES + 1)
-            if len(data) > MAX_BYTES:
-                raise ValueError("Размер одного файла не должен превышать 12 МБ")
+            data = await photo.read(limit + 1)
+            if len(data) > limit:
+                raise ValueError('Размер одного файла не должен превышать ' + ('10 МБ' if use_vision else '12 МБ'))
             content.append(data)
-        return predict(content, views)
+        if use_vision:
+            from photo_vision import assess
+            return await run_in_threadpool(assess, content, views)
+        return await run_in_threadpool(predict, content, views)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     except (ValueError, UnidentifiedImageError, OSError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
