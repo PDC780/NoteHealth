@@ -20,9 +20,9 @@ body{font:16px/1.5 system-ui;background:#f3f7fa;color:#143149;max-width:1000px;m
 <label>Износ батареи, % (пусто — неизвестен)<input id="battery_wear" type="number" min="0" max="100" step="0.1"></label>
 <label>SMART<select id="smart_risk"><option value="unknown">Неизвестен</option><option value="ok">Явных признаков риска нет</option><option value="warning">Есть признаки риска</option><option value="critical">Критические признаки</option></select></label>
 </div><p><small>Проверьте характеристики и округлите ёмкости до комплектации. Исключите внешние диски. Названия модели, CPU и графики должны совпадать с аналогами.</small></p></section>
-<section><h2>2. Внешнее состояние</h2>
-<p>Без фото можно получить предварительную цену: при неизвестном внешнем состоянии поправка за косметические дефекты не применяется, а диапазон расширяется. Для уточнения добавьте крышку, экран, клавиатуру, порты и днище. Модель должна быть заранее обучена на вашей разметке; без неё используйте ручную оценку.</p>
-<div id="photos"></div><button id="addPhoto">Добавить фото</button><button id="predict">Оценить локальной моделью</button><pre id="photoResult"></pre>
+<section id="exterior"><h2>2. Внешнее состояние</h2>
+<p>Загрузите до шести фото и укажите ракурс каждого снимка. Для проверки клавиш выберите «Клавиатура». Проверьте результат ИИ перед применением к цене.</p>
+<div id="photos"></div><button id="addPhoto">Добавить фото</button><button id="predict">Оценить локальной моделью</button><div id="photoResult" role="status" aria-live="polite"></div>
 <button id="applyPhoto" hidden>Подтвердить и применить рекомендацию</button>
 <label>Категория для цены<select id="cosmetic"><option value="unknown">Не оценено</option><option value="good">Хорошее</option><option value="minor">Мелкие следы</option><option value="moderate">Заметные царапины/сколы</option><option value="severe">Сильные повреждения</option></select></label>
 <label>Подтверждённые дефекты<textarea id="defects" maxlength="4000" rows="3"></textarea></label>
@@ -43,11 +43,83 @@ async function request(url,options){const r=await fetch(url,options);const d=awa
 function jsonOptions(data){return {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}}
 async function busy(id,task){$(id).disabled=true;try{await task()}catch(e){$('message').textContent=e.message}finally{$(id).disabled=false}}
 for(const id of ['device','cosmetic','defects','confirmed','overrideReason','usePriceAgent'])$(id).addEventListener('input',invalidate);
-function photoChanged(){photoRevision++;photo=null;photoConfirmed=false;$('applyPhoto').hidden=true;$('photoResult').textContent='';$('cosmetic').value='unknown';invalidate()}
-function addPhoto(){const row=document.createElement('div'),file=document.createElement('input'),view=document.createElement('select'),remove=document.createElement('button');file.type='file';file.accept='image/jpeg,image/png,image/webp';for(const [v,t] of [['lid','Крышка'],['keyboard','Клавиатура'],['screen','Экран'],['ports','Порты'],['bottom','Днище'],['damage','Повреждение']]){let o=new Option(t,v);view.add(o)}remove.textContent='Убрать';remove.onclick=()=>{row.remove();photoChanged()};row.append(file,view,remove);row.onchange=photoChanged;$('photos').append(row);photoChanged()}
+function photoChanged(){photoRevision++;photo=null;photoConfirmed=false;$('addPhoto').disabled=$('photos').children.length>=6;$('applyPhoto').hidden=true;$('photoResult').textContent='';$('cosmetic').value='unknown';invalidate()}
+function addPhoto(){
+    if ($('photos').children.length >= 6) return;
+    const row=document.createElement('div'),file=document.createElement('input'),view=document.createElement('select'),remove=document.createElement('button');
+    file.type='file';
+    file.accept='image/jpeg,image/png,image/webp';
+    file.setAttribute('aria-label','Вставить фото');
+    view.setAttribute('aria-label','Ракурс');
+    const placeholder=new Option('Выберите ракурс','',true,true);
+    placeholder.disabled=true;
+    view.add(placeholder);
+    for (const [value,label] of [['lid','Крышка'],['keyboard','Клавиатура'],['screen','Экран'],['ports','Порты'],['bottom','Днище'],['damage','Повреждение'],['other','Другое']]) view.add(new Option(label,value));
+    remove.textContent='Убрать';
+    remove.onclick=()=>{row.remove();photoChanged()};
+    row.append(file,view,remove);
+    row.onchange=photoChanged;
+    $('photos').append(row);
+    photoChanged();
+}
 $('addPhoto').onclick=addPhoto;addPhoto();
-$('predict').onclick=()=>busy('predict',async()=>{photo=null;photoConfirmed=false;$('applyPhoto').hidden=true;$('cosmetic').value='unknown';invalidate();const rev=photoRevision,f=new FormData();for(const row of $('photos').children){const file=row.querySelector('input').files[0];if(file){f.append('photos',file);f.append('views',row.querySelector('select').value)}}$('photoResult').textContent='Анализ…';try{const d=await request('/predict',{method:'POST',body:f});if(rev!==photoRevision)return;photo=d;$('photoResult').textContent=JSON.stringify(d,null,2);$('applyPhoto').hidden=false}catch(e){$('photoResult').textContent=e.message;throw e}});
-$('applyPhoto').onclick=()=>{if(!photo)return;$('cosmetic').value={1:'severe',2:'severe',3:'moderate',4:'minor',5:'good'}[photo.score]||'unknown';photoConfirmed=true;invalidate()};
+const photoCategories={1:'severe',2:'severe',3:'moderate',4:'minor',5:'good'};
+function showPhotoResult(result) {
+    const output=$('photoResult');
+    output.replaceChildren();
+    const summary=document.createElement('strong');
+    summary.textContent=Object.hasOwn(photoCategories,result.score)
+        ? `Предварительная оценка внешнего вида — ${result.score} из 5`
+        : 'Оценка внешнего вида недоступна';
+    output.append(summary);
+    if (result.visible_defects?.length) {
+        const list=document.createElement('ul');
+        for (const defect of result.visible_defects) {
+            const item=document.createElement('li');
+            item.textContent=`${defect.kind} — ${defect.part} (фото ${defect.photo})`;
+            list.append(item);
+        }
+        output.append(list);
+    }
+    for (const text of [result.defect_note,...(result.warnings||[]),result.note].filter(Boolean)) {
+        const paragraph=document.createElement('p');
+        paragraph.textContent=text;
+        output.append(paragraph);
+    }
+}
+$('predict').onclick=()=>busy('predict',async()=>{
+    const form=new FormData();
+    const output=$('photoResult');
+    for (const row of $('photos').children) {
+        const file=row.querySelector('input').files[0];
+        if (!file) continue;
+        const view=row.querySelector('select');
+        if (!view.value) {
+            output.textContent='Выберите ракурс для каждого загруженного фото.';
+            view.focus();
+            return;
+        }
+        form.append('photos',file);
+        form.append('views',view.value);
+    }
+    if (!form.has('photos')) {
+        output.textContent='Добавьте хотя бы одну фотографию.';
+        return;
+    }
+    photoChanged();
+    const rev=photoRevision;
+    output.textContent='Анализируем фотографии…';
+    try {
+        const result=await request('/predict',{method:'POST',body:form});
+        if (rev!==photoRevision) return;
+        photo=result;
+        showPhotoResult(result);
+        $('applyPhoto').hidden=!Object.hasOwn(photoCategories,result.score);
+    } catch (error) {
+        if (rev===photoRevision) output.textContent='Анализ недоступен. '+error.message;
+    }
+});
+$('applyPhoto').onclick=()=>{if(!photo||!Object.hasOwn(photoCategories,photo.score))return;$('cosmetic').value=photoCategories[photo.score];photoConfirmed=true;invalidate()};
 function detachEvidence(){diagnosticId=null;$('detachEvidence').hidden=true;$('evidenceStatus').textContent='Диагностика не приложена. Значения в полях остаются ручными.';$('scanResult').textContent='';$('overrideReason').value='';$('confirmed').checked=false;$('autoStatus').textContent='Ручной ввод: автоматическая диагностика отсоединена.';history.replaceState(null,'',location.pathname);invalidate()}
 $('detachEvidence').onclick=detachEvidence;
 function applyEvidence(d){if(d.origin==='local_system_probe')for(const k of ['model','cpu','gpu','ram_gb','storage_gb'])$(k).value='';for(const k of ['model','cpu'])if(d[k])$(k).value=d[k];if(d.ram_gb)$('ram_gb').value=d.ram_gb;if(d.gpu?.length)$('gpu').value=Array.isArray(d.gpu)?d.gpu.join(', '):d.gpu;const disks=d.disks||[];if(disks.length&&disks.every(x=>Number(x.size_gb)>0))$('storage_gb').value=Math.round(disks.reduce((n,x)=>n+Number(x.size_gb),0));const types=disks.map(x=>x.type);$('storage_type').value=types.length&&types.every(x=>['SSD','HDD'].includes(x))?(new Set(types).size>1?'Mixed':types[0]):'';const inputs=d.assessment?.valuation_inputs||{};$('battery_wear').value=inputs.battery_wear??'';$('smart_risk').value=inputs.smart_risk||'unknown';diagnosticId=d.diagnostic_id;$('scanResult').textContent=JSON.stringify(d,null,2);$('evidenceStatus').textContent=(d.origin==='local_system_probe'?'Приложена локальная диагностика.':'Приложен импортированный отчёт; дату и принадлежность проверьте сами.')+' Исходные данные войдут в итоговый отчёт. Хранятся до '+new Date(d.expires_at).toLocaleString('ru-RU')+' или перезапуска программы.';$('detachEvidence').hidden=false;$('overrideReason').value='';$('confirmed').checked=false;invalidate()}
