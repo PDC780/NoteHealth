@@ -149,7 +149,7 @@ def predict(photos, views):
 def home():
     return """<!doctype html><html lang='ru'><meta charset='utf-8'><title>Состояние ноутбука</title>
 <style>body{font:16px system-ui;max-width:760px;margin:40px auto;padding:0 16px;line-height:1.5}label{display:block;margin:12px 0}button{padding:10px 18px}pre{white-space:pre-wrap;background:#f2f2f2;padding:16px}</style>
-<nav><a href="/start">Главная</a> · <a href="/inventory">Внутреннее состояние</a> · <a href="/">Внешнее состояние</a> · <a href="/valuation">Цена и объявление</a></nav><h1>Оценка внешнего состояния ноутбука</h1><p>Загрузите фотографии и выберите ракурс каждого снимка.</p>
+<nav><a href="/start">Главная</a> · <a href="/inventory">Внутреннее состояние</a> · <a href="/">Внешнее состояние</a> · <a href="/valuation">Цена и объявление</a></nav><h1>Оценка внешнего состояния ноутбука</h1><p>Загрузите фотографии и выберите ракурс каждого снимка. Если на общем фото хотите проверить клавиши, выберите «Клавиатура».</p>
 <div id="rows"></div><button id="add-photo" type="button">Добавить фото</button>
 <button id="evaluate" type="button">Проанализировать фотографии</button><pre id="result" role="status"></pre>
 <script>
@@ -160,7 +160,8 @@ const result = document.getElementById('result');
 function add() {
     const row = document.createElement('label');
     row.innerHTML = 'Вставить фото <input type="file" accept="image/jpeg,image/png,image/webp"> '
-        + '<select aria-label="Ракурс"><option value="lid">Крышка</option>'
+        + '<select aria-label="Ракурс"><option value="" selected disabled>Выберите ракурс</option>'
+        + '<option value="lid">Крышка</option>'
         + '<option value="keyboard">Клавиатура</option><option value="screen">Экран</option>'
         + '<option value="ports">Порты</option><option value="bottom">Низ</option>'
         + '<option value="damage">Повреждение</option><option value="other">Другое</option></select>';
@@ -174,8 +175,14 @@ evaluateButton.onclick = async () => {
     for (const row of rows.children) {
         const file = row.querySelector('input').files[0];
         if (!file) continue;
+        const view = row.querySelector('select');
+        if (!view.value) {
+            result.textContent = 'Выберите ракурс для каждого загруженного фото.';
+            view.focus();
+            return;
+        }
         form.append('photos', file);
-        form.append('views', row.querySelector('select').value);
+        form.append('views', view.value);
     }
     if (!form.has('photos')) {
         result.textContent = 'Добавьте хотя бы одну фотографию.';
