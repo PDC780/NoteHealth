@@ -1,0 +1,12 @@
+[
+  {
+    "model": "Lenovo ThinkPad T480",
+    "aliases": ["Lenovo ThinkPad T480", "ThinkPad T480", "T480"],
+    "cpus": ["i5-7200U", "i5-7300U", "i3-8130U", "i5-8250U", "i5-8350U", "i7-8550U", "i7-8650U"],
+    "max_ram_gb": 32,
+    "storage_types": ["SSD", "HDD", "Mixed"],
+    "source": "https://psref.lenovo.com/syspool/Sys/PDF/ThinkPad/ThinkPad_T480/ThinkPad_T480_Spec.pdf",
+    "checked_at": "2026-10-21",
+    "note": "Минимальный эталон семейства, варианты CPU из PSREF. Отдельные CPU/RAM/SSD комплектации не считаются конкретными заводскими SKU."
+  }
+]

@@ -1,0 +1,9 @@
+fastapi>=0.110,<1
+uvicorn>=0.35,<1
+websockets>=15
+python-multipart>=0.0.9
+qrcode>=7.4
+Pillow>=10
+pillow-heif>=0.18
+psutil>=5.9
+zeroconf>=0.131

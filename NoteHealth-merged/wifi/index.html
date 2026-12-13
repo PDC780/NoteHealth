@@ -1,0 +1,20 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon.png"><title>NoteHealth · Фотографии</title><link rel="stylesheet" href="/ui.css"><script defer src="/ui.js"></script></head><body>
+<header><b>◈ NoteHealth</b><button id="theme" aria-label="Сменить тему">◐</button></header>
+<main><small id="status" role="status">Подключение…</small><h1 id="name">Фотографии</h1>
+<p id="notice" role="alert"></p>
+<section id="pairing" hidden><h2>Фотографии и подключение телефона</h2>
+<div id="startBox"><label>Адрес компьютера в Wi-Fi <select id="ip"></select></label><button id="start">Создать QR-код</button></div>
+<div id="invite" hidden><img id="qr" alt="QR-код подключения"><p>Отсканируйте код камерой телефона в течение 5 минут. Оба устройства должны быть в одной сети Wi-Fi.</p><p>Или откройте <strong id="url"></strong> на телефоне и введите код <strong id="code"></strong>.</p></div>
+<p id="device"></p><button id="approve" hidden>Код совпадает · Подключить</button><button class="alt" id="stop" hidden>Отключить телефон</button>
+<p id="traffic"></p><a id="back">Открыть карточку и оценить состояние →</a></section>
+<section id="login" hidden><h2>Подключить телефон</h2><label>Имя устройства<input id="deviceName" maxlength="50"></label><label>Код с компьютера<input id="pin" autocomplete="off" autocapitalize="none"></label><button id="join">Подключиться</button></section>
+<section id="shoot" hidden><small id="step"></small><h2 id="angle"></h2><p id="hint"></p>
+<img id="local" hidden alt="Последний выбранный снимок"><video id="video" autoplay playsinline muted hidden></video>
+<label class="primary">📷 Сделать фотографию<input hidden type="file" id="camera" accept="image/*" capture="environment"></label>
+<label class="alt">Выбрать из галереи<input hidden type="file" id="files" accept="image/*,.heic,.heif" multiple></label>
+<button id="live" class="alt" hidden>Открыть видоискатель</button>
+<label><input type="checkbox" id="train"> Разрешаю использовать эти снимки для обучения после проверки</label>
+<p>Выбранные фото отправляются сразу. Для пересъёмки выберите тот же ракурс ещё раз. Оба кадра сохранятся.</p>
+<div class="row"><button class="alt" id="prev">← Назад</button><button class="alt" id="next">Пропустить →</button></div>
+<p id="queue"></p><div id="pending"></div><button id="finish">Завершить проверку</button></section>
+<div id="results" hidden><section><h2 id="count"></h2><progress max="15" value="0" id="bar"></progress><p id="coverage"></p><div id="steps"></div></section><section><h2>Галерея</h2><div id="gallery"></div></section></div></main></body></html>
