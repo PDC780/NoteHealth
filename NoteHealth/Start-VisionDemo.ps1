@@ -1,6 +1,8 @@
 param(
     [Parameter(Mandatory = $true)][string]$RuntimeDir,
-    [Parameter(Mandatory = $true)][string]$Python
+    [Parameter(Mandatory = $true)][string]$Python,
+    [switch]$KeyVerifier,
+    [switch]$PhotoOnly
 )
 
 $ErrorActionPreference = 'Stop'
@@ -24,6 +26,21 @@ function Test-VisionReady {
     } catch { return $false }
 }
 
+if ($KeyVerifier) {
+    $keyPath = Join-Path $PSScriptRoot '.vision-runtime\key-v7'
+    foreach ($name in @('detector.pt', 'verifier.pt')) {
+        if (-not (Test-Path -LiteralPath (Join-Path $keyPath $name) -PathType Leaf)) {
+            throw "Missing NoteHealth Key weights in $keyPath"
+        }
+    }
+    $env:OMP_NUM_THREADS = '3'
+    $env:NOTEHEALTH_KEY_VERIFIER = $keyPath
+    Push-Location $PSScriptRoot
+    try {
+        & $pythonPath -c 'import key_verifier, uvicorn'
+        if ($LASTEXITCODE -ne 0) { throw 'Check the Python environment for NoteHealth Key.' }
+    } finally { Pop-Location }
+}
 $serverProcess = $null
 try {
     if (-not (Test-VisionReady)) {
@@ -45,7 +62,11 @@ try {
     $env:NOTEHEALTH_VISION = '1'
     Push-Location $PSScriptRoot
     try {
-        & $pythonPath launch.py
+        if ($PhotoOnly) {
+            & $pythonPath -m uvicorn app:app --host 127.0.0.1 --port 8000
+        } else {
+            & $pythonPath launch.py
+        }
         if ($LASTEXITCODE -ne 0) { throw "NoteHealth exited with code $LASTEXITCODE" }
     } finally { Pop-Location }
 } finally {

@@ -1,0 +1,7 @@
+NoteHealth/.vision-runtime/model.gguf filter=lfs diff=lfs merge=lfs -text
+NoteHealth/.vision-runtime/vision.gguf filter=lfs diff=lfs merge=lfs -text
+NoteHealth/.vision-runtime/llama.zip filter=lfs diff=lfs merge=lfs -text
+NoteHealth/.vision-runtime/key-v7/detector.pt filter=lfs diff=lfs merge=lfs -text
+NoteHealth/.vision-runtime/key-v7/verifier.pt filter=lfs diff=lfs merge=lfs -text
+NoteHealth/.vision-runtime/view-clip/vision_model_quantized.onnx filter=lfs diff=lfs merge=lfs -text
+NoteHealth/.vision-runtime/view-clip/views.npz filter=lfs diff=lfs merge=lfs -text

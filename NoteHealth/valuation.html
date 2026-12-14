@@ -70,7 +70,7 @@ function showPhotoResult(result) {
     const summary=document.createElement('strong');
     summary.textContent=Object.hasOwn(photoCategories,result.score)
         ? `Предварительная оценка внешнего вида — ${result.score} из 5`
-        : 'Оценка внешнего вида недоступна';
+        : result.input_rejected ? 'Проверьте фотографии' : 'Оценка внешнего вида недоступна';
     output.append(summary);
     if (result.visible_defects?.length) {
         const list=document.createElement('ul');
@@ -108,7 +108,7 @@ $('predict').onclick=()=>busy('predict',async()=>{
     }
     photoChanged();
     const rev=photoRevision;
-    output.textContent='Анализируем фотографии…';
+    output.textContent='Проверяем ракурсы и состояние ноутбука…';
     try {
         const result=await request('/predict',{method:'POST',body:form});
         if (rev!==photoRevision) return;

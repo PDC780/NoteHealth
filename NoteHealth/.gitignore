@@ -8,3 +8,4 @@ data/model.joblib
 !.env.example
 
 .vision-runtime/
+.venv-photo/

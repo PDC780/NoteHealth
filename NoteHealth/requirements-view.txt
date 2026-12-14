@@ -1,0 +1,6 @@
+# Additional packages for Start-VisionDemo.ps1
+# scripts/install_view_guard.py is only needed to rebuild the bundled CLIP files.
+onnxruntime>=1.20,<2
+tokenizers>=0.21,<1
+requests>=2.32,<3
+numpy>=1.26,<3

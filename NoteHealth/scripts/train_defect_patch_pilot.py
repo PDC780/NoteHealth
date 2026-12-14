@@ -48,7 +48,7 @@ def read_samples(manifest, extractor=describe):
         yield row, extractor(patch)
 
 
-def pretrained_feature_batch():
+def pretrained_feature_batch(state=None):
     import torch
     import torch.nn.functional as functional
     from torchvision.models import ResNet18_Weights, resnet18
@@ -59,9 +59,12 @@ def pretrained_feature_batch():
     preprocessing = weights.transforms()
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     network = create_feature_extractor(
-        resnet18(weights=weights).eval(),
+        resnet18(weights=weights if state is None else None).eval(),
         return_nodes={"layer1": "fine", "layer2": "middle", "layer3": "coarse"},
     ).to(device)
+
+    if state is not None:
+        network.load_state_dict(state)
 
     @torch.inference_mode()
     def batch(images):
@@ -72,6 +75,7 @@ def pretrained_feature_batch():
                     for layer in network(x).values()]
         return torch.cat(features, dim=1).cpu().numpy()
 
+    batch.network = network
     return batch
 
 
