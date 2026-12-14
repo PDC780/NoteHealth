@@ -19,12 +19,14 @@ def make_report(device, estimate, diagnostics, reference, cosmetic, defects, vis
         evidence_note = 'Приложена локальная диагностика от ' + str(diagnostics.get('collected_at', 'неизвестной даты')) + '. Принадлежность проверяемому ноутбуку подтверждает владелец.'
     else:
         evidence_note = 'Приложен импортированный отчёт. Его актуальность и принадлежность ноутбуку программой не проверены.'
+    local_note = evidence_note if diagnostics.get('origin') == 'local_system_probe' else ''
     differences = diagnostics.get('valuation_comparison', [])
     if differences:
         labels = {'battery_wear': 'износ батареи', 'smart_risk': 'риск SMART', 'model': 'модель', 'cpu': 'процессор'}
         evidence_note += ' Отличия от диагностики: ' + '; '.join(
             f'{labels[d["field"]]}: в диагностике {d["measured"]}, указано владельцем {d["declared"]}' for d in differences)
         evidence_note += '. Объяснение владельца: ' + diagnostics['override_reason']
+    ad_note = evidence_note.removeprefix(local_note).strip()
     condition_label = {'unknown': 'не оценено', 'good': 'хорошее', 'minor': 'мелкие следы использования',
                        'moderate': 'заметные царапины/сколы', 'severe': 'сильные повреждения'}.get(cosmetic, cosmetic)
     smart_label = {'unknown': 'неизвестен', 'ok': 'явных признаков риска в прочитанных показателях нет',
@@ -36,7 +38,7 @@ def make_report(device, estimate, diagnostics, reference, cosmetic, defects, vis
             f'Замечания владельца: {defects.strip() or "Не указаны; требуется осмотр."}\n'
             f'Износ батареи: {str(battery_wear) + "% (по введённым/подтверждённым данным)" if battery_wear is not None else "не определён"}.\n'
             f'SMART: {smart_label}. Полная проверка исправности не проводилась.\n'
-            f'{evidence_note}\n'
+            + (ad_note + '\n' if ad_note else '')
             + (f'Ориентир цены: {price["recommended"]:,} ₽.\n' if price else 'Цена пока не определена: недостаточно аналогов.\n')
             + agent_note
             + 'Комплект и условия передачи уточняются. Перед публикацией проверьте все сведения.')

@@ -100,6 +100,8 @@ def test_local_source_and_conflicting_model(client,monkeypatch):
     report=client.post('/valuation/report',json=request).json()['report']
     assert report['diagnostics']['origin']=='local_system_probe'
     assert '2026-12-07T10:00' in report['diagnostic_provenance']
+    assert 'Приложена локальная диагностика' not in report['advertisement']
+    assert '2026-12-07T10:00' not in report['advertisement']
 
 
 def test_price_uses_declared_condition_but_retains_evidence(client):
