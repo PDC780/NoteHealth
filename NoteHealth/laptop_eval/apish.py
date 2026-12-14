@@ -118,3 +118,39 @@ def search(query, city):
             _cache.pop(next(iter(_cache)))
         _cache[cache_key] = (monotonic(), deepcopy(result))
         return result
+
+
+_detail_cache = {}
+
+
+def listing(item_id):
+    """Return a limited subset of seller data, never raw contact details."""
+    with _lock:
+        hit = _detail_cache.get(item_id)
+        if hit and monotonic() - hit[0] < 900:
+            return dict(hit[1], credits_used=0)
+        try:
+            with requests.get('https://api.api.sh/avito/v1/listing',
+                              headers={'x-api-key': api_key()}, params={'id': item_id},
+                              stream=True, timeout=(5, 20), allow_redirects=False) as response:
+                if response.status_code == 404:
+                    return {'closed': True, 'credits_used': 5}
+                if response.status_code != 200:
+                    return None
+                body = bytearray()
+                for chunk in response.iter_content(65536):
+                    body.extend(chunk)
+                    if len(body) > 4000000:
+                        return None
+                data = json.loads(body)
+                if not isinstance(data, dict) or str(data.get('id')) != item_id:
+                    return None
+                result = {k: data.get(k) for k in ('closed','price','currency','credits_used','cached')}
+                result.update(description=clean(data.get('description'), 20000),
+                              params=clean(data.get('params'), 5000))
+        except (requests.RequestException, ValueError, RecursionError):
+            return None
+        if len(_detail_cache) >= 48:
+            _detail_cache.pop(next(iter(_detail_cache)))
+        _detail_cache[item_id] = (monotonic(), result)
+        return result

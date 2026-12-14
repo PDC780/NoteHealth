@@ -28,7 +28,7 @@ def test_auto_estimate_is_not_owner_verified_and_unknown_cosmetics():
 def test_bad_offers_are_not_baseline(bad):
     data = snapshot();data['listings'][0]['description'] += ' '+bad
     result = analyze(DEVICE,data)
-    assert result['range'] is None
+    assert result['sample_size'] == 2
     assert len(result['rejected']) == 1
 
 
@@ -93,3 +93,21 @@ def test_usb_without_smart_does_not_replace_internal_reading():
     records=[{'model':'SSD','risk':'ok'}, {'model':None,'risk':'unknown'}]
     assert internal_smart([{'model':'SSD'}],records)==records[:1]
     assert not internal_smart([{'model':'different'}],records)
+
+
+def test_full_cards_prefer_similar_battery(monkeypatch):
+    from laptop_eval import automatic_market as market
+    data = snapshot()
+    for i, row in enumerate(data['listings']):
+        row['url'] += '123456'
+    monkeypatch.setattr(market.apish, 'search', lambda *args: deepcopy(data))
+    def card(key):
+        text = ['АКБ: 100%', 'Износ аккумулятора — 32%', 'Заряд батареи 100%'][int(key[0])]
+        return dict(description='7435H RTX 3050 '+text, credits_used=5)
+    monkeypatch.setattr(market.apish, 'listing', card)
+    result = market.automatic_estimate(DEVICE,32,'ok','moderate')
+    assert result['sample_size'] == 1
+    assert result['accepted'][0]['battery_health'] == 68
+    assert result['range']['recommended'] == 42500
+    monkeypatch.setattr(market.apish, 'listing', lambda key: None)
+    assert market.automatic_estimate(DEVICE,32)['range'] is None

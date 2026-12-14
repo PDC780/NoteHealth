@@ -12,7 +12,7 @@ def normalized(text):
 
 
 def cpu_id(text):
-    match = re.search(r'\b(\d{4,5}[a-z]{1,3})\b', normalized(text))
+    match = re.search(r'\b(\d{4,5}(?!gb\b|tb\b|mhz\b|ti\b)[a-z]{1,3})\b', normalized(text))
     return match.group(1) if match else None
 
 
@@ -55,7 +55,7 @@ def query_for(device, market_model=''):
     cpu, gpu = cpu_id(device.cpu), gpu_id(device.gpu)
     if not cpu or not gpu:
         raise ValueError('Не удалось однозначно определить CPU и видеокарту для автосравнения. Уточните их названия или используйте ручные аналоги.')
-    return ' '.join([market_model.strip() or device.model, cpu, gpu])[:200]
+    return ' '.join([market_model.strip() or (' '.join(model_tokens(device.model)) if device.model.lower().endswith(' series') else device.model), cpu, gpu])[:200]
 
 
 
@@ -63,11 +63,14 @@ def battery_health(text):
     text = text.lower().replace('ё','е')
     number = r'(\d{1,3}(?:[.,]\d+)?)\s*%'
     battery = r'(?:акб|батаре[яи]|аккумулятор[а]?|battery)'
+    sep = r'[\s:.,—–=\-]*(?:(?:около|составляет|на)\s+)?'
+    health = r'(?:(?:остаточная|максимальная|текущая)\s+емкость|здоровье|емкость|состояние|health|soh|ресурс)'
     for wear, pattern in [
-        (True, r'износ\s*'+battery+r'\s*[:—-]?\s*'),
-        (True, battery+r'\s*[:,—-]?\s*износ\s*[:—-]?\s*'),
-        (False, r'(?:остаточная емкость|максимальная емкость|здоровье|состояние|емкость)\s*'+battery+r'\s*[:—-]?\s*'),
-        (False, r'(?:battery health|soh|'+battery+r'\s*[:,—-]?\s*(?:остаточная емкость|здоровье|емкость|состояние))\s*[:—-]?\s*')]:
+        (True, r'износ(?:а)?'+sep+battery+sep),
+        (True, battery+sep+r'износ'+sep),
+        (False, health+sep+battery+sep),
+        (False, battery+sep+health+sep),
+        (False, r'\bsoh'+sep)]:
         match = re.search(pattern+number, text)
         if match:
             value = float(match[1].replace(',', '.'))
@@ -88,11 +91,22 @@ def analyze(device, snapshot, battery_wear=None, smart_risk='unknown', cosmetic=
         words = normalized(text).split()
         reasons = []
         health = battery_health(text)
+        if row.get('closed'):
+            reasons.append('Объявление закрыто или удалено')
+        if row.get('detail_failed'):
+            reasons.append('Не удалось проверить описание карточки')
+        if health is None and battery_wear is not None:
+            ambiguous = re.search(r'(?<!заряд )(?<!заряда )\b(?:акб|батаре[яи]|аккумулятора?|battery)[\s:—–=\-]*(\d{1,3}(?:[.,]\d+)?)\s*%', text, re.I)
+            new = re.search(r'(?:новая|новый)\s+(?:акб|батарея|аккумулятор)|(?:акб|батарея|аккумулятор)\s+(?:новая|новый)', text, re.I)
+            if (ambiguous and abs(float(ambiguous[1].replace(',','.'))-(100-battery_wear)) > 10) or (new and battery_wear > 10):
+                reasons.append('Продавец указал новую батарею или несопоставимый процент без уточнения ёмкости')
+
         if health is not None and battery_wear is not None and abs(health-(100-battery_wear)) > 10:
-            reasons.append('Остаточная ёмкость батареи отличается более чем на 10 п. п.')
+            reasons.append(f'Батарея продавца {health:g}%, ваша {100-battery_wear:.2f}%. Разница больше 10 п. п.')
         if re.search(r'вздут|не держит заряд|без акб|ошибки smart|неисправен ssd|разбит|трещин[аы]|скол[ыа]? на корпусе',text,re.I):
             reasons.append('Есть признаки серьёзных повреждений или неисправности')
-        if re.search(r'царапин[аы]|потертости|потёртости',text,re.I):
+        surface = re.sub(r'(?:нет|без)\s+(?:царапин|пот[её]ртостей)(?:\s+и\s+пот[её]ртостей)?', '', text, flags=re.I)
+        if re.search(r'царапин[аы]|потертости|потёртости',surface,re.I) and not re.search(r'(?:царапины|пот[её]ртости) отсутствуют',surface,re.I):
             reasons.append('Видимые повреждения аналога — исключён из базовой цены')
         if not tokens or not all(token in words for token in tokens): reasons.append('Модель/серия не подтверждена текстом')
         if not cpu or cpu_id(text) != cpu: reasons.append('Процессор не совпадает или не указан')
@@ -121,7 +135,7 @@ def analyze(device, snapshot, battery_wear=None, smart_risk='unknown', cosmetic=
         adjustment = max(.85, min(1.15, adjustment))
         if health is not None and battery_wear is not None:
             adjustment /= 1 - .15*(100-health)/100
-        accepted.append({'battery_health':health,'model':row['title'], 'cpu':cpu, 'gpu':gpu, 'ram_gb':ram, 'storage_gb':storage,
+        accepted.append({'full_description':bool(row.get('full_description')),'battery_health':health,'model':row['title'], 'cpu':cpu, 'gpu':gpu, 'ram_gb':ram, 'storage_gb':storage,
                          'storage_type':kind, 'city':row.get('city') or path_city, 'price':price, 'url':row['url'],
                          'observed_at':snapshot['received_at'][:10], 'source':'apish_text_match', 'verified':False,
                          'condition':'not_inspected', 'configuration_factor':round(adjustment,4),
@@ -132,10 +146,10 @@ def analyze(device, snapshot, battery_wear=None, smart_risk='unknown', cosmetic=
                 'Совпадение модели, CPU и GPU проверено по тексту. Исправность и внешнее состояние продавцов не проверены; базовая цена предполагает рабочее состояние.',
                 'Коэффициенты учебные; отсутствующие характеристики аналогов не подставляются из вашего ноутбука.']
     known = [a for a in accepted if a['battery_health'] is not None]
-    if battery_wear is not None and len(known) >= 3:
+    if battery_wear is not None and known:
         for a in accepted:
             if a['battery_health'] is None:
-                rejected.append({'url':a['url'],'input_index':a['input_index'],'reasons':['Есть три аналога с известной ёмкостью']})
+                rejected.append({'url':a['url'],'input_index':a['input_index'],'reasons':['Приоритет отдан аналогам с указанной ёмкостью']})
         accepted = known
     if any(a['battery_health'] is None for a in accepted):
         warnings.append('Для части объявлений ёмкость неизвестна. По ним применена только поправка за износ вашего аккумулятора. Совпадение батарей не подтверждено.')
@@ -149,12 +163,14 @@ def analyze(device, snapshot, battery_wear=None, smart_risk='unknown', cosmetic=
               'market_received_at':snapshot['received_at'],'provider_fetched_at':snapshot.get('provider_fetched_at'),
               'search_scope':'russia' if nationwide else device.city,'credits_used':snapshot.get('credits_used'),
               'provenance':'Автоматический отбор по тексту объявлений; пользователем аналоги не проверены.'}
-    if len(accepted) < 3:
-        warnings.append('Для автоматической цены нужны минимум три подходящих предложения. Уточните торговую модель или расширьте регион.')
+    if not accepted:
+        warnings.append('Нет сопоставимых предложений. Укажите модель с наклейки (например, MAIBENBEN X17A), выберите поиск по России или добавьте аналоги вручную.')
         return result
+    if len(accepted) < 3:
+        warnings.append(f'Только {len(accepted)} подходящих объявлений. Это ориентир с высокой неопределённостью.')
     values = [row['adjusted_price'] for row in accepted]
     center = median(values); mad = median(abs(v-center) for v in values)
-    uncertainty = max(.25, min(.6, 1.4826*mad/center))
+    uncertainty = max(.40 if len(values) < 3 else .25, min(.6, 1.4826*mad/center))
     if cosmetic == 'unknown' or any(a['battery_health'] is None or a['missing_specs'] for a in accepted): uncertainty = min(.65, uncertainty+.1)
     adjusted = center*factors['total']
     result.update(status='estimate',baseline=round(center),sample_size=len(values),confidence='низкая',uncertainty=uncertainty,
@@ -165,6 +181,54 @@ def analyze(device, snapshot, battery_wear=None, smart_risk='unknown', cosmetic=
 def automatic_estimate(device, battery_wear=None, smart_risk='unknown', cosmetic='unknown', market_model='', nationwide=False):
     query = query_for(device, market_model)
     snapshot = apish.search(query, 'rossiya' if nationwide else city_slug(device.city))
+    preliminary = analyze(device,snapshot,battery_wear,smart_risk,cosmetic,market_model,nationwide)
+    candidates = [a['input_index'] for a in preliminary['accepted']]
+    # A short preview can omit the CPU or GPU. Try the same model first.
+    candidates += [a['input_index'] for a in preliminary['rejected']
+                   if all(reason.startswith(('Процессор','Видеокарта')) for reason in a['reasons'])]
+    checked = []
+    credits = snapshot.get('credits_used')
+    for index in candidates[:3]:
+        row = snapshot['listings'][index]
+        match = re.search(r'_(\d{6,})/?$', urlsplit(row['url']).path)
+        if not match:
+            row['detail_failed'] = True
+            checked.append(row)
+            continue
+        detail = apish.listing(match[1])
+        checked.append(row)
+        if not detail:
+            credits = None
+            row['detail_failed'] = True
+            continue
+        cost = detail.get('credits_used')
+        credits = credits + cost if isinstance(credits,(int,float)) and isinstance(cost,(int,float)) else None
+        if detail.get('closed'):
+            row['closed'] = True
+        elif detail.get('description'):
+            row.update(description=detail['description'], full_description=True,
+                       params=row.get('params','')+' '+detail.get('params',''))
+            if detail.get('currency') == 'RUB':
+                row['price'] = detail.get('price')
+        else:
+            row['detail_failed'] = True
+        if detail.get('cached'):
+            snapshot['provider_cached'] = True
+    if checked:
+        snapshot['listings'] = checked
+    snapshot['credits_used'] = credits
     result = analyze(device,snapshot,battery_wear,smart_risk,cosmetic,market_model,nationwide)
+    if checked:
+        count = sum(bool(a.get('full_description')) for a in checked)
+        result['warnings'].insert(0,f'Получено полных описаний: {count} из {len(checked)}. Фото продавцов не проверялись.')
+    if battery_wear is not None:
+        result['warnings'].insert(0,f'Ваша батарея: остаточная ёмкость {100-battery_wear:.2f}%. Допуск сравнения ±10 п. п.')
+    result['warnings'].append(f"Поправки к базе: батарея ×{result['factors']['battery']}, диск ×{result['factors']['storage']}, внешний вид ×{result['factors']['cosmetic']}.")
+    if checked:
+        for rejected in result['rejected']:
+            rejected['input_index'] = candidates[rejected['input_index']]
+        for accepted in result['accepted']:
+            accepted['input_index'] = candidates[accepted['input_index']]
+        result['rejected'].extend(a for a in preliminary['rejected'] if a['input_index'] not in candidates[:3])
     result['search_query'] = query
     return result
