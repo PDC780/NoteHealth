@@ -17,6 +17,7 @@ const server=spawn(process.env.NH_PYTHON||'python',['-m','uvicorn','app:app','--
    catch{await new Promise(r=>setTimeout(r,200))}
   }
   assert(ready,'Server did not start');
+  await page.uncheck('#automaticMarket');await page.uncheck('#withoutPhotos');
   await page.locator('#comparisonDetails').evaluate(el=>el.open=true);
   for(const [id,value] of Object.entries({model:'Synthetic Test',cpu:'Test CPU',gpu:'Test GPU',city:'Test City',ram_gb:'8',storage_gb:'256'}))await page.fill('#'+id,value);
   await page.selectOption('#storage_type','SSD');
@@ -59,6 +60,7 @@ const server=spawn(process.env.NH_PYTHON||'python',['-m','uvicorn','app:app','--
   await linked.goto('http://127.0.0.1:18080'+await page.getAttribute('#useEvidence','href'));
   await linked.waitForFunction(()=>document.querySelector('#evidenceStatus').textContent.startsWith('Приложен импортированный'));
   assert.equal(await linked.inputValue('#battery_wear'),'40');
+  await linked.uncheck('#automaticMarket');await linked.uncheck('#withoutPhotos');
   for(const [id,value] of Object.entries({model:'Synthetic Test',cpu:'Test CPU',gpu:'Test GPU',city:'Test City',ram_gb:'8',storage_gb:'256'}))await linked.fill('#'+id,value);
   await linked.selectOption('#storage_type','SSD');
   await linked.fill('#battery_wear','0');await linked.check('#confirmed');await linked.click('#calculate');
@@ -105,6 +107,7 @@ const server=spawn(process.env.NH_PYTHON||'python',['-m','uvicorn','app:app','--
   const reviewedCsv=Buffer.concat(chunks);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Market mobile overflow');
   await page.goto('http://127.0.0.1:18080/valuation');
+  await page.uncheck('#automaticMarket');await page.uncheck('#withoutPhotos');
   await page.locator('#comparisonDetails').evaluate(el=>el.open=true);
   for(const id of ['model','cpu','gpu','city','ram_gb','storage_gb'])await page.fill('#'+id,manual[id]);
   await page.selectOption('#storage_type','SSD');
@@ -172,6 +175,7 @@ const server=spawn(process.env.NH_PYTHON||'python',['-m','uvicorn','app:app','--
   await page.unroute('**/hardware/current*');
   await page.route('**/hardware/current*',route=>route.fulfill({json:sample}));
   await page.goto('http://127.0.0.1:18080/valuation');
+  await page.uncheck('#automaticMarket');await page.uncheck('#withoutPhotos');
   await page.locator('#comparisonDetails').evaluate(el=>el.open=true);
   await page.waitForFunction(()=>document.querySelector('#autoStatus').textContent.startsWith('Доступные сведения'));
   assert.equal(await page.inputValue('#model'),sample.model);
@@ -198,7 +202,7 @@ const server=spawn(process.env.NH_PYTHON||'python',['-m','uvicorn','app:app','--
   await page.fill('#model','Manual laptop');release();
   await page.waitForFunction(()=>document.querySelector('#autoStatus').textContent.includes('Автозаполнение пропущено'));
   assert.equal(await page.inputValue('#model'),'Manual laptop');
-  await page.locator('#marketDetails summary').click();
+  await page.uncheck('#automaticMarket');await page.click('#openMarket');
   const marketFrame=page.frameLocator('#marketFrame');
   await marketFrame.locator('#new').click();
   for(const [id,value] of Object.entries(manual))await marketFrame.locator('#'+id).fill(value);
@@ -208,8 +212,8 @@ const server=spawn(process.env.NH_PYTHON||'python',['-m','uvicorn','app:app','--
   await marketFrame.locator('#exportStatus').filter({hasText:'Подготовлено аналогов: 1'}).waitFor();
   await marketFrame.locator('#transfer').click();
   await page.waitForFunction(()=>document.querySelector('#marketMessage').textContent==='Аналогов: 1');
-  assert.equal(await page.locator('#marketDetails').evaluate(el=>el.open),false);
-  assert.equal(await page.locator('#comparisonDetails').evaluate(el=>el.open),true);
+  assert(await page.locator('#marketFrame').isHidden());
+  assert(await page.locator('#comparisonDetails').isVisible());
   await page.goto('http://127.0.0.1:18080/start');
   assert.equal(await page.locator('.grid article').count(),3);
   assert.equal(await page.locator('.grid a[href="/market"]').count(),0);
@@ -219,6 +223,16 @@ const server=spawn(process.env.NH_PYTHON||'python',['-m','uvicorn','app:app','--
   const testsFrame=page.frameLocator('#shortTests iframe');
   await testsFrame.locator('#start').waitFor();
   assert.equal(await testsFrame.locator('#state').textContent(),'');
+  await page.goto('http://127.0.0.1:18080/valuation#exterior');
+  await page.route('**/predict',route=>route.fulfill({json:{score:3,visible_defects:[{kind:'Скол',part:'Крышка',photo:1}]}}));
+  await page.setInputFiles('#photos input',{name:'sample.jpg',mimeType:'image/jpeg',buffer:Buffer.from('fixture')});
+  await page.selectOption('#photos select','lid');await page.click('#predict');await page.click('#applyPhoto');
+  await page.goto('http://127.0.0.1:18080/start');await page.click('a[href="/valuation"]');
+  assert.equal(await page.inputValue('#cosmetic'),'moderate');
+  assert((await page.textContent('#photoResult')).includes('Скол'));
+  assert.equal(await page.inputValue('#smart_risk'),'unknown');
+  await page.check('#withoutPhotos');await page.reload();
+  assert.equal(await page.inputValue('#cosmetic'),'unknown');
   assert.deepEqual(errors,[]);
   console.log('Browser flows passed: market review/export/import/price, diagnostic evidence, downloads, invalidation, mobile layout.');
  }finally{await browser?.close();server.kill()}

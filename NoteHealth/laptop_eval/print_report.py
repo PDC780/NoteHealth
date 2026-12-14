@@ -92,7 +92,7 @@ th{background:#edf4f7}.price{font-size:26px;font-weight:700}.note{background:#ff
         blocks.append(table(['Ссылка ИИ на аналог','Источник'],[[text(e['id']),source_link(e['url'])] for e in agent.get('evidence',[])]))
     blocks.append('<h2>Принятые аналоги ('+str(len(p['accepted']))+')</h2>')
     if p['accepted']:
-        blocks.append(table(['Аналог и источник','Цена, ₽','Нормализация','Дата проверки владельцем'],[
+        blocks.append(table(['Аналог и источник','Цена, ₽','Нормализация','Дата получения / проверки'],[
             [text(a['model'])+'<br>'+text(a['cpu'])+' / '+text(a['gpu'])+'<br>RAM '+text(a['ram_gb'])+' ГБ; '+text(a['storage_type'])+' '+text(a['storage_gb'])+' ГБ<br>'+source_link(a['url']),
              money(a['price']),'× '+text(a['configuration_factor'])+'<br>'+money(a['adjusted_price']),text(a['observed_at'])] for a in p['accepted']]))
     else:

@@ -127,6 +127,10 @@ class ValuationRequest(BaseModel):
     diagnostic_id: str | None = Field(default=None, pattern=r'^[0-9a-f]{32}$')
     diagnostic_override_reason: str = Field(default='', max_length=1000)
     use_price_agent: bool = False
+    automatic_market: bool = False
+    without_photos: bool = False
+    market_model: str = Field(default='', max_length=200)
+    nationwide: bool = False
 
 
 @router.post('/hardware/inventory')
@@ -223,6 +227,8 @@ def valuation(request: ValuationRequest):
 
 @router.post('/valuation/report')
 def valuation_report(request: ValuationRequest):
+    if request.without_photos:
+        request = request.model_copy(update={'cosmetic':'unknown', 'photo_score':None, 'photo_confirmed':False})
     if request.photo_score is not None and not request.photo_confirmed:
         raise HTTPException(400, detail='Подтвердите результат фотоанализа или не используйте его в отчёте.')
     result = valuation(request)
@@ -242,6 +248,17 @@ def valuation_report(request: ValuationRequest):
         result['warnings'].extend(diagnostics.get('assessment', {}).get('actions', []))
         if differences:
             result['warnings'].append('Цена использует значения владельца, отличающиеся от диагностики. Исходные данные и причина сохранены в отчёте.')
+    if request.automatic_market:
+        from laptop_eval.automatic_market import automatic_estimate
+        from laptop_eval.apish import SearchError
+        try:
+            result = automatic_estimate(device, request.battery_wear, request.smart_risk,
+                                        request.cosmetic, request.market_model, request.nationwide)
+        except (ValueError, SearchError) as exc:
+            raise HTTPException(400, detail=str(exc)) from None
+        result['warnings'].extend(diagnostics.get('assessment', {}).get('actions', []))
+        if diagnostics.get('valuation_comparison'):
+            result['warnings'].append('Цена использует подтверждённые владельцем исправления диагностики; причина сохранена в отчёте.')
     vision = None if request.photo_score is None else {
         'provider': 'local_model_user_confirmed', 'score': request.photo_score,
         'note': 'Балл локальной модели передан и подтверждён пользователем. Категория для цены выбрана отдельно; это не процент износа.'}

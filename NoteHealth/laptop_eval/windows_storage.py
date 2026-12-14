@@ -9,7 +9,7 @@ $rows=@(Get-PhysicalDisk | ForEach-Object {
     $disk=$_; $counter=$null; $unavailable=$false;
     try { $counter=$disk | Get-StorageReliabilityCounter -ErrorAction Stop }
     catch { $unavailable=$true }
-    @{model=$disk.FriendlyName;size_bytes=$disk.Size;media_type=[string]$disk.MediaType;
+    @{external=([string]$disk.BusType -eq "USB");model=$disk.FriendlyName;size_bytes=$disk.Size;media_type=[string]$disk.MediaType;
       health=[string]$disk.HealthStatus;operational=@($disk.OperationalStatus | ForEach-Object { [string]$_ });
       temperature=$counter.Temperature;wear=$counter.Wear;hours=$counter.PowerOnHours;
       read_errors=$counter.ReadErrorsUncorrected;write_errors=$counter.WriteErrorsUncorrected;
@@ -30,7 +30,7 @@ def interpret(row):
     values = {key: number(row.get(key)) for key in ('temperature', 'wear', 'hours', 'read_errors', 'write_errors')}
     if risk != 'critical' and (any((values[k] or 0) > 0 for k in ('read_errors', 'write_errors')) or (values['wear'] or 0) >= 100):
         risk = 'warning'
-    return {'model': str(row.get('model') or 'Модель неизвестна'), 'size_bytes': number(row.get('size_bytes')),
+    return {'external': row.get('external') is True, 'model': str(row.get('model') or 'Модель неизвестна'), 'size_bytes': number(row.get('size_bytes')),
             'media_type': row.get('media_type'), 'health': health, 'risk': risk,
             **values, 'counters_unavailable': row.get('counters_unavailable', True),
             'source': 'Windows Storage API',

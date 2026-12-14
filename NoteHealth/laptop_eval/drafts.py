@@ -32,6 +32,10 @@ class ValuationDraft(BaseModel):
     smart_risk: Literal['unknown','ok','warning','critical'] = 'unknown'
     cosmetic: Literal['unknown','good','minor','moderate','severe'] = 'unknown'
     defects: str = Field(default='',max_length=4000)
+    without_photos: bool = False
+    automatic_market: bool = False
+    market_model: str = Field(default='', max_length=200)
+    nationwide: bool = False
     comparables: list[dict] = Field(default_factory=list,max_length=1000)
 
     @field_validator('comparables')

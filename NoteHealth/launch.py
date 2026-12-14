@@ -50,10 +50,32 @@ def stop_owned(processes):
             process.wait(timeout=5)
 
 
+def smoke():
+    """Exercise the running HTTP services with real hardware and the included test image."""
+    import requests
+    session = requests.Session()
+    session.trust_env = False
+    url = 'http://127.0.0.1:8000'
+    for page in ('/start', '/inventory', '/', '/valuation'):
+        session.get(url + page, timeout=10).raise_for_status()
+    response = session.post(url + '/hardware/inventory', timeout=90)
+    response.raise_for_status()
+    info = response.json()
+    print('CPU:', info['cpu'], 'RAM:', info['ram_gb'], 'GPU:', info['gpu'],
+          'Disks:', len(info['disks']), 'Batteries:', len(info['batteries']), flush=True)
+    with (ROOT / 'demo/cracked-screen.png').open('rb') as photo:
+        response = session.post(url + '/predict', data={'views':'screen'},
+                                files={'photos':('screen.png', photo, 'image/png')}, timeout=240)
+    print(response.text[:1000], flush=True)
+    if not response.ok or response.json().get('score') not in range(1,6):
+        raise RuntimeError('Модель не смогла оценить контрольный снимок.')
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description='Единый запуск NoteHealth')
     parser.add_argument('--no-browser',action='store_true')
     parser.add_argument('--check',action='store_true',help='Запустить, проверить доступность портов и завершить компоненты')
+    parser.add_argument('--smoke', action='store_true', help='Проверить сбор характеристик и анализ тестового фото')
     args = parser.parse_args(argv)
     processes = []
     try:
@@ -67,6 +89,9 @@ def main(argv=None):
         wait_ready(processes)
         url='http://127.0.0.1:8000/start'
         print('NoteHealth готов: '+url+'\nДля завершения всех компонентов нажмите Ctrl+C.',flush=True)
+        if args.smoke:
+            smoke()
+            return 0
         if args.check:
             return 0
         if not args.no_browser:

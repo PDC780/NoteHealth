@@ -101,12 +101,13 @@ $c=Get-CimInstance Win32_ComputerSystem;
 $p=Get-CimInstance Win32_Processor;
 $g=Get-CimInstance Win32_VideoController;
 $d=Get-CimInstance Win32_DiskDrive;
-@{model=$c.Model;cpu=($p.Name -join ', ');gpu=@($g.Name);disks=@($d | Select-Object Model,Size,MediaType)} | ConvertTo-Json -Depth 5 -Compress"""
+@{model=$c.Model;cpu=($p.Name -join ', ');gpu=@($g.Name);disks=@($d | Select-Object Model,Size,MediaType,InterfaceType)} | ConvertTo-Json -Depth 5 -Compress"""
             code, text = run(['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', script])
             if code: raise ValueError('CIM недоступен')
             payload = json.loads(text)
             result.update(model=payload.get('model'), cpu=payload.get('cpu'), gpu=payload.get('gpu', []))
             result['disks'] = [{'model': d.get('Model'), 'size_gb': round(int(d['Size']) / 10**9, 1) if d.get('Size') else None,
+                                'external': d.get('InterfaceType') == 'USB' or 'external' in str(d.get('MediaType')).lower(),
                                 'type': 'unknown', 'os_media_type': d.get('MediaType')} for d in payload.get('disks', [])]
         elif platform.system() == 'Linux':
             model_path = Path('/sys/class/dmi/id/product_name')
@@ -122,6 +123,12 @@ $d=Get-CimInstance Win32_DiskDrive;
         else:
             result['warnings'].append('Расширенная диагностика этой ОС не реализована; введите характеристики вручную.')
     except (OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired):
+        if platform.system() == 'Windows':
+            try:
+                from .windows_fallback import supplement
+                supplement(result)
+            except (ImportError, OSError):
+                pass
         result['warnings'].append('Не удалось полностью получить аппаратные характеристики.')
     try:
         if platform.system() == 'Windows':
@@ -153,11 +160,17 @@ $d=Get-CimInstance Win32_DiskDrive;
         result['warnings'].extend(smart_errors)
     else: result['warnings'].append('SMART не запрошен.')
     result['warnings'].append('CPU, RAM и GPU: инвентаризация, без стресс-тестов и без процента физического износа.')
-    result['assessment'] = assess_inventory(result['batteries'], result['smart'],
-        smart_complete=include_smart and not smart_errors and len(result['smart']) >= len(result['disks']))
+    internal = [d for d in result['disks'] if not d.get('external')]
+    readings = result['smart']
+    complete = include_smart and not smart_errors and len(readings) >= len(internal)
+    if len(internal) != len(result['disks']):
+        readings = internal_smart(internal, readings)
+        complete = bool(internal) and len(readings) == len(internal) and all(x.get('read_complete') for x in readings)
+        result['warnings'].append('Внешние диски показаны отдельно и исключены из цены ноутбука.')
+    result['assessment'] = assess_inventory(result['batteries'], readings, smart_complete=complete)
     # Positive Windows status cannot substitute for complete SMART. Negative
     # evidence must nevertheless affect the price and the recommended actions.
-    risks = [row['risk'] for row in result['windows_storage']]
+    risks = [row['risk'] for row in result['windows_storage'] if not row.get('external')]
     for risk in ('warning', 'critical'):
         if risk in risks and result['assessment']['storage_risk'] != 'critical':
             result['assessment']['storage_risk'] = risk
@@ -165,3 +178,15 @@ $d=Get-CimInstance Win32_DiskDrive;
     if any(risk in ('warning', 'critical') for risk in risks):
         result['assessment']['actions'].append('Windows сообщает о риске накопителя. Сохраните важные данные на другом носителе и уточните состояние диска; нагрузочные тесты не запускайте.')
     return result
+
+
+def internal_smart(disks, records):
+    remaining = list(records)
+    selected = []
+    for disk in disks:
+        model = str(disk.get('model') or '').strip().casefold()
+        matches = [r for r in remaining if model and str(r.get('model') or '').strip().casefold() == model]
+        if len(matches) == 1:
+            selected.append(matches[0])
+            remaining.remove(matches[0])
+    return selected
