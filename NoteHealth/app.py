@@ -148,10 +148,16 @@ def predict(photos, views):
 @app.get("/", response_class=HTMLResponse)
 def home():
     return """<!doctype html><html lang='ru'><meta charset='utf-8'><title>Состояние ноутбука</title>
-<style>body{font:16px system-ui;max-width:760px;margin:40px auto;padding:0 16px;line-height:1.5}label{display:block;margin:12px 0}button{padding:10px 18px}pre{white-space:pre-wrap;background:#f2f2f2;padding:16px}</style>
+<style>body{font:16px system-ui;max-width:760px;margin:40px auto;padding:0 16px;line-height:1.5}label{display:block;margin:12px 0}button{padding:10px 18px}pre{white-space:pre-wrap;background:#f2f2f2;padding:16px}button{font:inherit;font-weight:500;cursor:pointer;background:#edf0f3;color:#354454;border:1px solid #cdd5dc;border-radius:9px;padding:10px 16px;margin:6px 6px 6px 0;transition:background .15s}
+button:hover:not(:disabled){background:#dde4ea}
+button.primary{background:#287454;border-color:#287454;color:white;font-weight:600}
+button.primary:hover:not(:disabled){background:#205f45}
+button:focus-visible{outline:3px solid #75bba2;outline-offset:3px}
+button:disabled{opacity:.55;cursor:default}
+</style>
 <nav><a href="/start">Главная</a> · <a href="/inventory">Внутреннее состояние</a> · <a href="/">Внешнее состояние</a> · <a href="/valuation">Цена и объявление</a></nav><h1>Оценка внешнего состояния ноутбука</h1><p>Загрузите фотографии и выберите ракурс каждого снимка. Если на общем фото хотите проверить клавиши, выберите «Клавиатура».</p>
 <div id="rows"></div><button id="add-photo" type="button">Добавить фото</button>
-<button id="evaluate" type="button">Проанализировать фотографии</button><button id="toPrice" hidden>Подтвердить оценку и перейти к цене</button><pre id="result" role="status"></pre>
+<button id="evaluate" class="primary" type="button">Проанализировать фотографии</button><button id="toPrice" class="primary" hidden>Перейти к оценке цены</button><pre id="result" role="status"></pre>
 <script>
 const rows = document.getElementById('rows');
 const addButton = document.getElementById('add-photo');
@@ -200,7 +206,7 @@ evaluateButton.onclick = async () => {
             const entry={score:data.score,visible_defects:data.visible_defects||[],at:Date.now(),confirmed:false};
             sessionStorage.setItem('nhPhoto',JSON.stringify(entry));
             const transfer=document.getElementById('toPrice');transfer.hidden=false;
-            transfer.onclick=()=>{entry.confirmed=true;sessionStorage.setItem('nhPhoto',JSON.stringify(entry));location.href='/valuation#exterior'};
+            transfer.onclick=()=>{location.href='/valuation#exterior'};
         }
         result.textContent = [
             data.score == null ? 'Оценка внешнего вида недоступна.' : 'Предварительная оценка — ' + data.score + ' из 5.',
@@ -256,9 +262,15 @@ if __name__ == "__main__":
 @app.get("/hardware", response_class=HTMLResponse)
 def hardware_page():
     return """<!doctype html><html lang='ru'><meta charset='utf-8'><title>Диагностика ноутбука</title>
-<style>body{font:16px system-ui;max-width:900px;margin:32px auto;padding:0 16px;line-height:1.5}button{padding:10px 18px;font:inherit}table{border-collapse:collapse;width:100%;margin-top:20px}td,th{border-bottom:1px solid #ddd;padding:8px;text-align:left}small{color:#555}pre{white-space:pre-wrap;background:#f4f4f4;padding:12px}</style>
+<style>body{font:16px system-ui;max-width:900px;margin:32px auto;padding:0 16px;line-height:1.5}button{padding:10px 18px;font:inherit}table{border-collapse:collapse;width:100%;margin-top:20px}td,th{border-bottom:1px solid #ddd;padding:8px;text-align:left}small{color:#555}pre{white-space:pre-wrap;background:#f4f4f4;padding:12px}button{font:inherit;font-weight:500;cursor:pointer;background:#edf0f3;color:#354454;border:1px solid #cdd5dc;border-radius:9px;padding:10px 16px;margin:6px 6px 6px 0;transition:background .15s}
+button:hover:not(:disabled){background:#dde4ea}
+button.primary{background:#287454;border-color:#287454;color:white;font-weight:600}
+button.primary:hover:not(:disabled){background:#205f45}
+button:focus-visible{outline:3px solid #75bba2;outline-offset:3px}
+button:disabled{opacity:.55;cursor:default}
+</style>
 <p><a href="/inventory" target="_top">← Внутреннее состояние</a></p><h1>Короткие тесты</h1><p>Локальные короткие тесты CPU, памяти и накопителя. Проверка занимает около 10 секунд и временно нагружает ноутбук. Измерения выполняются на компьютере, где запущен сервер.</p>
-<button id='start'>Начать проверку</button> <button id='save' hidden>Скачать JSON</button><p id='state'></p><div id='result'></div>
+<button id='start' class="primary">Начать проверку</button> <button id='save' hidden>Скачать JSON</button><p id='state'></p><div id='result'></div>
 <script>
 let report;const state=document.getElementById('state'),out=document.getElementById('result');
 document.getElementById('start').onclick=async()=>{state.textContent='Проверка идёт…';out.textContent='';try{let r=await fetch('/hardware/run',{method:'POST'});report=await r.json();if(!r.ok)throw Error(report.detail||'Ошибка');state.textContent='Проверка завершена';render(report);document.getElementById('save').hidden=false}catch(e){state.textContent='Ошибка: '+e.message}};

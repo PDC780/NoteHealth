@@ -17,7 +17,7 @@ const server=spawn(process.env.NH_PYTHON||'python',['-m','uvicorn','app:app','--
    catch{await new Promise(r=>setTimeout(r,200))}
   }
   assert(ready,'Server did not start');
-  await page.uncheck('#automaticMarket');await page.uncheck('#withoutPhotos');
+  await page.uncheck('#automaticMarket');await page.locator('#manualAppearance').evaluate(el=>{el.closest('details').parentElement.closest('details').open=true;el.open=true});
   await page.locator('#comparisonDetails').evaluate(el=>el.open=true);
   for(const [id,value] of Object.entries({model:'Synthetic Test',cpu:'Test CPU',gpu:'Test GPU',city:'Test City',ram_gb:'8',storage_gb:'256'}))await page.fill('#'+id,value);
   await page.selectOption('#storage_type','SSD');
@@ -60,7 +60,7 @@ const server=spawn(process.env.NH_PYTHON||'python',['-m','uvicorn','app:app','--
   await linked.goto('http://127.0.0.1:18080'+await page.getAttribute('#useEvidence','href'));
   await linked.waitForFunction(()=>document.querySelector('#evidenceStatus').textContent.startsWith('Приложен импортированный'));
   assert.equal(await linked.inputValue('#battery_wear'),'40');
-  await linked.uncheck('#automaticMarket');await linked.uncheck('#withoutPhotos');
+  await linked.uncheck('#automaticMarket');await linked.locator('#manualAppearance').evaluate(el=>{el.closest('details').parentElement.closest('details').open=true;el.open=true});
   for(const [id,value] of Object.entries({model:'Synthetic Test',cpu:'Test CPU',gpu:'Test GPU',city:'Test City',ram_gb:'8',storage_gb:'256'}))await linked.fill('#'+id,value);
   await linked.selectOption('#storage_type','SSD');
   await linked.fill('#battery_wear','0');await linked.check('#confirmed');await linked.click('#calculate');
@@ -107,7 +107,7 @@ const server=spawn(process.env.NH_PYTHON||'python',['-m','uvicorn','app:app','--
   const reviewedCsv=Buffer.concat(chunks);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Market mobile overflow');
   await page.goto('http://127.0.0.1:18080/valuation');
-  await page.uncheck('#automaticMarket');await page.uncheck('#withoutPhotos');
+  await page.uncheck('#automaticMarket');await page.locator('#manualAppearance').evaluate(el=>{el.closest('details').parentElement.closest('details').open=true;el.open=true});
   await page.locator('#comparisonDetails').evaluate(el=>el.open=true);
   for(const id of ['model','cpu','gpu','city','ram_gb','storage_gb'])await page.fill('#'+id,manual[id]);
   await page.selectOption('#storage_type','SSD');
@@ -131,7 +131,7 @@ const server=spawn(process.env.NH_PYTHON||'python',['-m','uvicorn','app:app','--
   require('node:fs').mkdirSync('work',{recursive:true});
   await printed.screenshot({path:'work/print-report.png'});
   await printed.close();
-  await page.getByText('Продолжить сохранённую оценку / сохранить черновик').click();
+  if(!await page.isVisible('#saveDraft')) await page.getByText('Продолжить сохранённую оценку / сохранить черновик').click();
   const draftDownload=page.waitForEvent('download');await page.click('#saveDraft');
   const draftFile=await draftDownload;assert.equal(draftFile.suggestedFilename(),'notehealth-draft.json');
   const draftChunks=[];for await(const chunk of await draftFile.createReadStream())draftChunks.push(chunk);
@@ -175,7 +175,7 @@ const server=spawn(process.env.NH_PYTHON||'python',['-m','uvicorn','app:app','--
   await page.unroute('**/hardware/current*');
   await page.route('**/hardware/current*',route=>route.fulfill({json:sample}));
   await page.goto('http://127.0.0.1:18080/valuation');
-  await page.uncheck('#automaticMarket');await page.uncheck('#withoutPhotos');
+  await page.uncheck('#automaticMarket');await page.locator('#manualAppearance').evaluate(el=>{el.closest('details').parentElement.closest('details').open=true;el.open=true});
   await page.locator('#comparisonDetails').evaluate(el=>el.open=true);
   await page.waitForFunction(()=>document.querySelector('#autoStatus').textContent.startsWith('Доступные сведения'));
   assert.equal(await page.inputValue('#model'),sample.model);
@@ -223,15 +223,19 @@ const server=spawn(process.env.NH_PYTHON||'python',['-m','uvicorn','app:app','--
   const testsFrame=page.frameLocator('#shortTests iframe');
   await testsFrame.locator('#start').waitFor();
   assert.equal(await testsFrame.locator('#state').textContent(),'');
-  await page.goto('http://127.0.0.1:18080/valuation#exterior');
+  await page.goto('http://127.0.0.1:18080/');
   await page.route('**/predict',route=>route.fulfill({json:{score:3,visible_defects:[{kind:'Скол',part:'Крышка',photo:1}]}}));
-  await page.setInputFiles('#photos input',{name:'sample.jpg',mimeType:'image/jpeg',buffer:Buffer.from('fixture')});
-  await page.selectOption('#photos select','lid');await page.click('#predict');await page.click('#applyPhoto');
+  await page.setInputFiles('#rows input',{name:'sample.jpg',mimeType:'image/jpeg',buffer:Buffer.from('fixture')});
+  await page.selectOption('#rows select','lid');await page.click('#evaluate');await page.click('#toPrice');
+  await page.waitForSelector('#applyPhoto:enabled');
+  assert.equal(await page.locator('#exterior input[type=file]').count(),0);
+  assert.equal(await page.locator('#applyPhoto').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(40, 116, 84)');
+  await page.click('#applyPhoto');
   await page.goto('http://127.0.0.1:18080/start');await page.click('a[href="/valuation"]');
   assert.equal(await page.inputValue('#cosmetic'),'moderate');
   assert((await page.textContent('#photoResult')).includes('Скол'));
   assert.equal(await page.inputValue('#smart_risk'),'unknown');
-  await page.check('#withoutPhotos');await page.reload();
+  await page.click('#skipPhoto');await page.reload();
   assert.equal(await page.inputValue('#cosmetic'),'unknown');
   assert.deepEqual(errors,[]);
   console.log('Browser flows passed: market review/export/import/price, diagnostic evidence, downloads, invalidation, mobile layout.');
