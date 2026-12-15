@@ -70,7 +70,7 @@ def normalize(payload):
             'note': 'Объявления получены через сторонний API.SH. Цена — запрос продавца, не сумма сделки. Состояние и комплектацию нужно проверить; дата публикации не является датой проверки.'}
 
 
-def search(query, city):
+def search(query, city, page=1, *, followup=False):
     global _last_call
     key = api_key()
     if not key:
@@ -80,20 +80,20 @@ def search(query, city):
     query, city = query.strip(), city.strip()
     if not query or not city:
         raise SearchError('Укажите модель для поиска и город.')
-    cache_key = (query.casefold(), city.casefold())
+    cache_key = (query.casefold(), city.casefold(), page)
     with _lock:
         cached = _cache.get(cache_key)
         if cached and monotonic() - cached[0] < 900:
             result = deepcopy(cached[1]); result['local_cached'] = True
             result['credits_used'] = 0
             return result
-        if monotonic() - _last_call < 10:
+        if not followup and page == 1 and monotonic() - _last_call < 10:
             raise SearchError('Подождите 10 секунд перед новым поиском, чтобы не расходовать лимит повторно.')
         _last_call = monotonic()
         try:
             with requests.get(ENDPOINT, headers={'x-api-key': key},
                               params={'q': query, 'location': city, 'category': 'noutbuki',
-                                      'condition': 'used', 'page': 1},
+                                      'condition': 'used', 'page': page},
                               timeout=(10, 90), allow_redirects=False, stream=True) as response:
                 errors = {401: 'Ключ API.SH не принят.', 403: 'У ключа нет доступа к поиску Авито.',
                           402: 'Лимит или баланс API.SH исчерпан. Автоматическая оплата не выполняется.',
@@ -111,9 +111,15 @@ def search(query, city):
                 if not isinstance(payload, dict) or payload.get('success') is False:
                     raise SearchError('API.SH сообщил об ошибке поиска. Объявления не получены.')
                 result = normalize(payload)
+        except requests.Timeout:
+            raise SearchError('API.SH не ответил вовремя. Повторите поиск позже.') from None
+        except requests.exceptions.SSLError:
+            raise SearchError('Не удалось проверить сертификат API.SH. Проверьте дату компьютера и подключение.') from None
+        except requests.ConnectionError:
+            raise SearchError('Нет соединения с API.SH. Проверьте сеть или используйте ручные аналоги.') from None
         except (requests.RequestException, ValueError, RecursionError):
             # Never include upstream error bodies, headers, URLs or the key.
-            raise SearchError('Не удалось получить корректный ответ API.SH. Проверьте подключение и повторите позже.') from None
+            raise SearchError('Ответ API.SH повреждён или имеет неожиданный формат. Повторите позже.') from None
         if len(_cache) >= 16:
             _cache.pop(next(iter(_cache)))
         _cache[cache_key] = (monotonic(), deepcopy(result))
@@ -146,6 +152,10 @@ def listing(item_id):
                 if not isinstance(data, dict) or str(data.get('id')) != item_id:
                     return None
                 result = {k: data.get(k) for k in ('closed','price','currency','credits_used','cached')}
+                images = data.get('images')
+                if isinstance(images, list) and images and isinstance(images[0], str):
+                    result['cover'] = images[0][:2048]
+                    result['images'] = [x[:2048] for x in images[:8] if isinstance(x,str)]
                 result.update(description=clean(data.get('description'), 20000),
                               params=clean(data.get('params'), 5000))
         except (requests.RequestException, ValueError, RecursionError):

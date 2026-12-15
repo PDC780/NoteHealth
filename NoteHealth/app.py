@@ -212,13 +212,13 @@ evaluateButton.onclick = async () => {
         if(revision!==photoRevision)return;
         if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Проверьте выбранные файлы.');
         if(Number.isInteger(data.score)&&data.score>=1&&data.score<=5){
-            const entry={score:data.score,visible_defects:data.visible_defects||[],at:Date.now(),confirmed:false};
+            const entry={score:data.score,surface_scores:data.surface_scores||{},note:data.note,warnings:data.warnings,visible_defects:data.visible_defects||[],at:Date.now(),confirmed:false};
             sessionStorage.setItem('nhPhoto',JSON.stringify(entry));
             const transfer=document.getElementById('toPrice');transfer.hidden=false;
             transfer.onclick=()=>{location.href='/valuation#exterior'};
         }
         result.textContent = [
-            data.surface_score ? 'Частичная оценка внешнего вида' : data.score == null ? 'Нужны дополнительные снимки. Общий балл не выставлен.' : 'Предварительная оценка — ' + data.score + ' из 5.',
+            data.scope==='visible_surfaces_only' ? 'Проверенные поверхности — '+data.score+' из 5. Это не оценка всего ноутбука.' : data.surface_score ? 'Частичная оценка внешнего вида' : data.score == null ? 'Нужны дополнительные снимки. Общий балл не выставлен.' : 'Предварительная оценка — ' + data.score + ' из 5.',
             ...(data.warnings || []), data.defect_note,
             ...(data.visible_defects || []).map(d => '• ' + d.kind + ' — ' + d.part + ' (фото ' + d.photo + ')'),
             data.model ? 'ИИ-модель: ' + data.model : '', data.note

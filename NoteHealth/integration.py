@@ -128,6 +128,9 @@ class ValuationRequest(BaseModel):
     diagnostic_override_reason: str = Field(default='', max_length=1000)
     use_price_agent: bool = False
     automatic_market: bool = False
+    seller_photos: bool = False
+    expand_search: bool = False
+    surface_scores: dict[str, int] = Field(default_factory=dict, max_length=6)
     without_photos: bool = False
     market_model: str = Field(default='', max_length=200)
     nationwide: bool = False
@@ -253,7 +256,8 @@ def valuation_report(request: ValuationRequest):
         from laptop_eval.apish import SearchError
         try:
             result = automatic_estimate(device, request.battery_wear, request.smart_risk,
-                                        request.cosmetic, request.market_model, request.nationwide)
+                                        request.cosmetic, request.market_model, request.nationwide, request.seller_photos,
+                                        request.surface_scores if request.photo_confirmed and request.photo_score else {}, request.expand_search)
         except (ValueError, SearchError) as exc:
             raise HTTPException(400, detail=str(exc)) from None
         result['warnings'].extend(diagnostics.get('assessment', {}).get('actions', []))

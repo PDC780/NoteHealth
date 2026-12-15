@@ -92,3 +92,16 @@ def test_no_perfect_grade_on_conflicting_defects():
         result = vision.assess([photo()], ["lid"])
     assert result["score"] is None and not result.get("surface_score")
     assert not result["visible_defects"]
+
+
+@pytest.mark.parametrize("evidence, expected", [
+    (["none", "none", "none", "unclear"], "no_clear_wear"),
+    (["none", "none", "unclear", "unclear"], None),
+    (["none", "none", "surface_scratch", "surface_scratch", "none"], "light_wear"),
+    (["none", "none", "fracture_line", "none", "unclear"], None),
+])
+def test_separate_views_require_enough_consistent_evidence(evidence, expected):
+    angles = {i: [label] for i, label in enumerate(["lid", "screen", "ports", "bottom"])}
+    images = {i: (i+1, Image.open(BytesIO(photo()))) for i in angles}
+    with patch.object(vision, "ask_model", side_effect=[{"evidence": e} for e in evidence]):
+        assert vision.surface_review(images, angles, []) == expected

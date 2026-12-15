@@ -8,6 +8,12 @@ from laptop_eval.models import Device
 DEVICE = Device('Brand X17A','AMD Ryzen 7 7435H',15.7,1024,'SSD','NVIDIA RTX 3050 Laptop GPU','Санкт-Петербург')
 
 
+@pytest.fixture(autouse=True)
+def isolated_market_cache(monkeypatch, tmp_path):
+    from laptop_eval import automatic_market
+    monkeypatch.setattr(automatic_market, 'CACHE', tmp_path)
+
+
 def snapshot():
     return {'received_at':datetime.now(timezone.utc).isoformat(),'listings':[
         {'title':f'Brand X17A предложение {i}', 'url':f'https://www.avito.ru/sankt-peterburg/noutbuki/test_{i}',
@@ -19,7 +25,8 @@ def test_auto_estimate_is_not_owner_verified_and_unknown_cosmetics():
     result = analyze(DEVICE,snapshot(),30,'ok','unknown')
     assert result['sample_size'] == 3
     assert result['range']['recommended'] == round(50000*1.06*(1-.15*.3))
-    assert result['uncertainty'] >= .35
+    assert result['range']['low'] == round(40000*1.06*.955)
+    assert result['range']['high'] == round(60000*1.06*.955)
     assert all(not a['verified'] for a in result['accepted'])
     assert result['accepted'][0]['ram_gb'] == 16
 
@@ -85,7 +92,9 @@ def test_health_not_charge_and_no_double_discount():
     assert analyze(DEVICE,data,30,'ok','good')['range']['recommended'] == 53000
     data['listings'][0]['description'] += ''
     data['listings'][0]['description'] = data['listings'][0]['description'].replace('70%', '100%')
-    assert len(analyze(DEVICE,data,30)['accepted']) == 2
+    result = analyze(DEVICE,data,30)
+    assert len(result['accepted']) == 2
+    assert [a['battery_health'] for a in result['alternatives']] == [100]
 
 
 def test_usb_without_smart_does_not_replace_internal_reading():
@@ -100,7 +109,7 @@ def test_full_cards_prefer_similar_battery(monkeypatch):
     data = snapshot()
     for i, row in enumerate(data['listings']):
         row['url'] += '123456'
-    monkeypatch.setattr(market.apish, 'search', lambda *args: deepcopy(data))
+    monkeypatch.setattr(market.apish, 'search', lambda *args,**kwargs: deepcopy(data))
     def card(key):
         text = ['АКБ: 100%', 'Износ аккумулятора — 32%', 'Заряд батареи 100%'][int(key[0])]
         return dict(description='7435H RTX 3050 '+text, credits_used=5)
@@ -110,4 +119,104 @@ def test_full_cards_prefer_similar_battery(monkeypatch):
     assert result['accepted'][0]['battery_health'] == 68
     assert result['range']['recommended'] == 42500
     monkeypatch.setattr(market.apish, 'listing', lambda key: None)
+    cached = market.automatic_estimate(DEVICE,32,'ok','moderate')
+    assert cached['range'] == result['range']
+    assert cached['credits_used'] == 0
+    monkeypatch.setattr(market,'CACHE',market.CACHE/'empty')
     assert market.automatic_estimate(DEVICE,32)['range'] is None
+
+
+def test_cache_fallback_is_bounded_and_exact(monkeypatch):
+    from laptop_eval import automatic_market as market
+    from datetime import timedelta
+    def offline(*args):
+        raise market.apish.SearchError('offline')
+    monkeypatch.setattr(market.apish, 'search', offline)
+    data = snapshot()
+    path = market.cache_path(query_for(DEVICE), 'rossiya')
+    for hours in [2, 25]:
+        data['received_at'] = (datetime.now(timezone.utc)-timedelta(hours=hours)).isoformat()
+        market.remember(path, data)
+        if hours == 2:
+            result = market.automatic_estimate(DEVICE,nationwide=True)
+            assert 'offline' in result['warnings'][0]
+            assert result['credits_used']==0
+            with pytest.raises(market.apish.SearchError):
+                market.automatic_estimate(DEVICE,nationwide=False)
+        else:
+            with pytest.raises(market.apish.SearchError):
+                market.automatic_estimate(DEVICE,nationwide=True)
+
+
+def test_cover_rejects_external_hosts():
+    from laptop_eval.automatic_market import cover_review
+    assert cover_review('https://img.avito.st.evil.test/image/a')=='нет доступного фото'
+
+
+def test_seller_smart_and_photo_weight():
+    from laptop_eval.automatic_market import price_band
+    data = snapshot()
+    data['listings'][2]['description'] += ' SMART: failed'
+    data['listings'][1]['description'] += ' SMART: OK'
+    result = analyze(DEVICE, data, 30, 'ok', 'good')
+    assert result['sample_size'] == 2
+    assert result['accepted'][1]['seller_smart'] == 'ok'
+    before = result['range']['recommended']
+    result['accepted'][1]['seller_views'] = {'lid': 5, 'screen': 5}
+    price_band(result, DEVICE, 30, 'ok', 'good', {'lid':5, 'screen':5})
+    assert result['range']['recommended'] > before
+    price_band(result, DEVICE, 30, 'ok', 'good', {'lid':2, 'screen':2})
+    assert result['range']['recommended'] < before
+
+
+def test_second_page_deduplicates_ids_and_expands_shortlist(monkeypatch):
+    from laptop_eval import automatic_market as market
+    data = snapshot()
+    data['listings'] += [dict(data['listings'][0], title='Other laptop', url=f'https://www.avito.ru/test/x_{i+100000}') for i in range(40)]
+    page2 = snapshot()
+    page2['listings'] = [dict(page2['listings'][0],url=f'https://www.avito.ru/test/x_{i+200000}',description=f'RTX 3050 model {i}') for i in range(15)]
+    page2['listings'].insert(0,dict(page2['listings'][0],url='https://www.avito.ru/test/alias_200000'))
+    def search(query,city,page=1):
+        return deepcopy(data if page==1 else page2)
+    monkeypatch.setattr(market.apish,'search',search)
+    monkeypatch.setattr(market.apish,'listing',lambda key:dict(description=f'7435H RTX 3050 комплект {key}',credits_used=5))
+    result=market.automatic_estimate(DEVICE,nationwide=True)
+    assert result['search_stats']==dict(unique=58,candidates=18,opened=10,pages=2)
+    assert len(result['accepted'])==7
+    assert market.cpu_id('Ryzen 7 7435Н')=='7435h'
+    assert market.gpu_id('RТХ3050')=='rtx 3050'
+
+
+@pytest.mark.parametrize('price',[5000,150000])
+def test_extreme_price_not_in_range(price):
+    data = snapshot()
+    data['listings'].append(dict(data['listings'][0],price=price,url='https://www.avito.ru/test/extra'))
+    result = analyze(DEVICE,data,nationwide=True)
+    assert result['sample_size']==3
+    assert result['range']==dict(low=42400,recommended=53000,high=63600)
+    assert [a['price'] for a in result['alternatives']] == [price]
+
+
+def test_more_search_keeps_original_cards_and_fetches_five(monkeypatch):
+    from laptop_eval import automatic_market as market
+    data = snapshot()
+    base = data['listings'][0]
+    data['listings'] = [dict(base, url=f'https://www.avito.ru/test/item_{100000+i}', description=f'7435H RTX 3050 {i}') for i in range(18)]
+    calls = []
+    queries = []
+    def search(query,city,**kwargs):
+        queries.append(query)
+        return deepcopy(data)
+    def listing(code):
+        calls.append(code)
+        return dict(description=f'7435H RTX 3050 {code}',credits_used=5)
+    monkeypatch.setattr(market.apish,'search',search)
+    monkeypatch.setattr(market.apish,'listing',listing)
+    first=market.automatic_estimate(DEVICE,market_model='Brand X17A')
+    second=market.automatic_estimate(DEVICE,market_model='Brand X17A',expand=True)
+    third=market.automatic_estimate(DEVICE,market_model='Brand X17A')
+    assert queries == ['Brand X17A 7435h rtx 3050','Brand X17A']
+    assert len(calls)==len(set(calls))==15
+    assert first['sample_size']==10
+    assert second['sample_size']==third['sample_size']==15
+    assert third['credits_used']==0
