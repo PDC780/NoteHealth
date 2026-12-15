@@ -163,6 +163,13 @@ const rows = document.getElementById('rows');
 const addButton = document.getElementById('add-photo');
 const evaluateButton = document.getElementById('evaluate');
 const result = document.getElementById('result');
+let photoRevision=0;
+rows.addEventListener('change',()=>{
+    photoRevision++;
+    sessionStorage.removeItem('nhPhoto');
+    document.getElementById('toPrice').hidden=true;
+    result.textContent='';
+});
 function add() {
     const row = document.createElement('label');
     row.innerHTML = 'Вставить фото <input type="file" accept="image/jpeg,image/png,image/webp"> '
@@ -194,13 +201,15 @@ evaluateButton.onclick = async () => {
         result.textContent = 'Добавьте хотя бы одну фотографию.';
         return;
     }
+    const revision=photoRevision;
     evaluateButton.disabled = true;
     document.getElementById('toPrice').hidden=true;
     sessionStorage.removeItem('nhPhoto');
-    result.textContent = 'Анализируем фотографии…';
+    result.textContent = 'Анализируем фотографии на этом компьютере. Проверка нескольких ракурсов может занять несколько минут…';
     try {
         const response = await fetch('/predict', {method: 'POST', body: form});
         const data = await response.json();
+        if(revision!==photoRevision)return;
         if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Проверьте выбранные файлы.');
         if(Number.isInteger(data.score)&&data.score>=1&&data.score<=5){
             const entry={score:data.score,visible_defects:data.visible_defects||[],at:Date.now(),confirmed:false};
@@ -209,7 +218,7 @@ evaluateButton.onclick = async () => {
             transfer.onclick=()=>{location.href='/valuation#exterior'};
         }
         result.textContent = [
-            data.score == null ? 'Оценка внешнего вида недоступна.' : 'Предварительная оценка — ' + data.score + ' из 5.',
+            data.surface_score ? 'Частичная оценка внешнего вида' : data.score == null ? 'Нужны дополнительные снимки. Общий балл не выставлен.' : 'Предварительная оценка — ' + data.score + ' из 5.',
             ...(data.warnings || []), data.defect_note,
             ...(data.visible_defects || []).map(d => '• ' + d.kind + ' — ' + d.part + ' (фото ' + d.photo + ')'),
             data.model ? 'ИИ-модель: ' + data.model : '', data.note

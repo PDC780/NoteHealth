@@ -9,3 +9,4 @@ data/model.joblib
 
 .vision-runtime/
 .smart-attempted
+.venv-photo/
