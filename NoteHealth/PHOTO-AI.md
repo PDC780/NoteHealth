@@ -2,7 +2,7 @@
 
 ## Установка на Windows 10/11 x64 из ZIP
 
-1. [Скачайте архив ветки codex/photo-ai-new-ui](https://github.com/PDC780/NoteHealth/archive/refs/heads/codex/photo-ai-new-ui.zip). Распакуйте его в отдельную папку, например `C:\NoteHealth-AI`. Внутри нужен файл **Start-NoteHealth-AI.cmd** рядом с README. Старый вложенный архив NoteHealth-Final.zip для этого не используется.
+1. [Скачайте архив ветки photoanalize/photo-ai-new-ui](https://github.com/PDC780/NoteHealth/archive/refs/heads/photoanalize/photo-ai-new-ui.zip). Распакуйте его в отдельную папку, например `C:\NoteHealth-AI`. Внутри нужен файл **Start-NoteHealth-AI.cmd** рядом с README. Старый вложенный архив NoteHealth-Final.zip для этого не используется.
 2. Закройте другие запущенные копии NoteHealth, если они занимают порты 8000 и 18767. Дважды щёлкните **Start-NoteHealth-AI.cmd**. Устанавливать Git, Python, Ollama или драйверы NVIDIA отдельно для фотоанализа не требуется.
 3. При первом запуске дождитесь установки. Локальная копия [uv 0.13.13](https://github.com/astral-sh/uv/releases/tag/0.13.13) подготовит Python 3.12 и окружение с библиотеками. Скрипт проверит семь файлов по [SHA-256](photo-models.sha256) и скачает недостающие файлы из [закреплённой версии](https://github.com/PDC780/NoteHealth/tree/5b47fbb8915c1498cc97c90468adc02c0c75bc78/NoteHealth/.vision-runtime) на GitHub. Веса и архив llama.cpp занимают около 1,84 ГБ. Дополнительное место нужно для Python, библиотек и временных файлов.
 4. После запуска откроется [внешний осмотр](http://127.0.0.1:8000/valuation#exterior). Оставьте консоль открытой. Для остановки нажмите Ctrl+C. При следующем запуске используйте тот же CMD-файл. Проверенные веса используются повторно, фотографии обрабатываются на этом компьютере.
@@ -18,7 +18,7 @@
 При наличии Git LFS можно получить те же файлы через Git. Для пропуска автоматической загрузки всех весов при клонировании достаточно скачать ZIP по ссылке выше.
 
     git lfs install
-    git clone --single-branch --branch codex/photo-ai-new-ui https://github.com/PDC780/NoteHealth.git
+    git clone --single-branch --branch photoanalize/photo-ai-new-ui https://github.com/PDC780/NoteHealth.git
     cd NoteHealth
     git lfs pull
     .\Start-NoteHealth-AI.cmd
